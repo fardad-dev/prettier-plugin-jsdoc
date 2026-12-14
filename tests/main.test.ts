@@ -84,6 +84,23 @@ test("Should format jsDoc default values", async () => {
   expect(result2).toMatchSnapshot();
 });
 
+test("Default is note stays idempotent on single-line comments", async () => {
+  const input = `/** @param {string} [opt=def] a description */
+function f(x) {}
+`;
+  const once = await subject(input);
+  const twice = await subject(once);
+  const thrice = await subject(twice);
+
+  expect(once).toBe(twice);
+  expect(twice).toBe(thrice);
+  expect(once).toMatchInlineSnapshot(`
+"/** @param {string} [opt=def] A description. Default is \`def\` */
+function f(x) {}
+"
+`);
+});
+
 test("Should convert to single line if necessary", async () => {
   const Result1 = await subject(`/** single line description*/`);
   const Result2 = await subject(`/**

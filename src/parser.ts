@@ -640,6 +640,9 @@ function addDefaultValueToDescription(tag: Spec): Spec {
 
     // remove old note
     description = description.replace(/(?:\s*Default\s+is\s+`.*?`\.?)+/g, "");
+    // the space before `*/` is kept in the description; it must not count as
+    // "needs a `.`" below, or every format adds another one
+    description = description.replace(/[ \t]+$/, "");
 
     // add a `.` at the end of previous sentences
     if (description && !/[.\n]$/.test(description)) {

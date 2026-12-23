@@ -235,11 +235,16 @@ async function formatDescription(
                 _listCount = `\n${intention}${count}. `;
               }
 
-              const _intention = intention + " ".repeat(_listCount.length - 1);
+              // `_listCount` already starts with `intention`, count only the marker
+              const markerWidth = _listCount.length - 1 - intention.length;
+              const _intention = intention + " ".repeat(markerWidth);
 
               const result = (await stringyfy(ast, _intention, mdAst)).trim();
 
-              return `${_listCount}${result}`;
+              // Keep the blank lines between items of a loose list
+              const separator = (mdAst as List).spread && index > 0 ? "\n" : "";
+
+              return `${separator}${_listCount}${result}`;
             }
 
             case "list": {
@@ -255,7 +260,14 @@ async function formatDescription(
               ) {
                 end = "\n";
               }
-              return `\n${await stringyfy(ast, intention, mdAst)}${end}`;
+              // In a tight list item, a list right after the text needs no blank line
+              const start =
+                mdAst.type === "listItem" &&
+                !mdAst.spread &&
+                mdAst.children[index - 1]?.type === "paragraph"
+                  ? ""
+                  : "\n";
+              return `${start}${await stringyfy(ast, intention, mdAst)}${end}`;
             }
 
             case "paragraph": {

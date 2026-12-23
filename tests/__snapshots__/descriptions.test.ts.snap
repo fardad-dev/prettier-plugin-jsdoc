@@ -346,15 +346,12 @@ exports[`Markdown table replaced  1`] = `
 exports[`Nested list 1`] = `
 "/**
  * 1. Foo
- *
  *    1. Entry 1
  *    2. Entry 2
- *
- *          - Foo
- *          - Bar
+ *       - Foo
+ *       - Bar
  *    3. Entry 3
  * 2. Bar
- *
  *    1. Entry 1
  *    2. Entry 2
  *    3. Entry 3
@@ -578,6 +575,7 @@ exports[`code in description 1`] = `
  *
  * - You may set up your own handlers for each of these events, so long as you
  *   also invoke the \`touchable*\` handlers inside of your custom handler.
+ *
  * - Implement the handlers on your component class in order to provide feedback
  *   to the user. See documentation for each of these class methods that you
  *   should implement.
@@ -633,7 +631,9 @@ exports[`description contain paragraph 1`] = `
  * Does the following things:
  *
  * 1. Thing 1
+ *
  * 2. Thing 2
+ *
  * 3. Thing 3
  */
 "
@@ -1001,6 +1001,7 @@ exports[`numbers and code in description 3`] = `
  *    elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
  *    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
  *    aliqimmediately before a focus event;
+ *
  * 2. A focus evenlorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
  *    eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
  *    minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliqt

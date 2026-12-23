@@ -1219,3 +1219,61 @@ test("jsdocLineWrappingStyle balance with paraghraph in description", async () =
 
   expect(result4).toMatchSnapshot();
 });
+
+test("Blank lines in nested lists", async () => {
+  const input = `/**
+ * Spaced Repetition
+ *
+ * - If Correct (Quality >= 3):
+ *   - If repetitions == 0: interval = 1.
+ *   - If repetitions == 1: interval = 6.
+ *
+ * - If Incorrect (Quality < 3):
+ *   - Repetitions = 0.
+ *   - Interval = 1.
+ */
+`;
+
+  expect(await subject(input)).toEqual(input);
+});
+
+test("Deeply nested list in tag description", async () => {
+  const input = `/**
+ * @param {string} a Desc
+ *
+ *   - A
+ *     - B
+ *       - C
+ *         - D
+ */
+`;
+
+  expect(await subject(input)).toEqual(input);
+});
+
+test("Nested list after a code block in a tight list item", async () => {
+  const input = `/**
+ * - A
+ *   \`\`\`js
+ *   a();
+ *   \`\`\`
+ *   - B
+ * - C
+ */
+`;
+
+  const result = await subject(input);
+
+  expect(result).toEqual(`/**
+ * - A
+ *
+ *   \`\`\`js
+ *   a();
+ *   \`\`\`
+ *
+ *   - B
+ * - C
+ */
+`);
+  expect(await subject(result)).toEqual(result);
+});

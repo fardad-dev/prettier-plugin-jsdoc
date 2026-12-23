@@ -588,8 +588,8 @@ test("Line ends", async () => {
  * Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
  * tempor incididunt ut labore et dolore magna aliqua.
  *
- * @param {Object} paramName Param description that goes on and on and on
- *   until it will need to be wrapped
+ * @param {Object} paramName Param description that goes on and on and on until
+ *   it will need to be wrapped
  */
 function a() {}
 `;
@@ -965,4 +965,48 @@ export function get() {}
  */
 export function get() {}
 `);
+});
+
+test("wraps JSDoc for printed indentation, not input indentation", async () => {
+  const comment =
+    "This is a really long jsdoc comment that goes way beyond the eighty character limit and should get wrapped by the plugin";
+
+  const overIndented = await subject(
+    `  /** ${comment} */\nexport const a = 1;\n`,
+  );
+  expect(overIndented).toBe(`/**
+ * This is a really long jsdoc comment that goes way beyond the eighty character
+ * limit and should get wrapped by the plugin
+ */
+export const a = 1;
+`);
+  expect(await subject(overIndented)).toBe(overIndented);
+
+  const underIndented = await subject(
+    `function f() {\n/** ${comment} */\nconst a = 1;\n}\n`,
+  );
+  expect(underIndented).toBe(`function f() {
+  /**
+   * This is a really long jsdoc comment that goes way beyond the eighty
+   * character limit and should get wrapped by the plugin
+   */
+  const a = 1;
+}
+`);
+  expect(await subject(underIndented)).toBe(underIndented);
+
+  const tsOptions = { parser: "typescript" as const };
+  const inInterface = await subject(
+    `export interface State {\n/** ${comment} */\nreadonly isReady: boolean;\n}\n`,
+    tsOptions,
+  );
+  expect(inInterface).toBe(`export interface State {
+  /**
+   * This is a really long jsdoc comment that goes way beyond the eighty
+   * character limit and should get wrapped by the plugin
+   */
+  readonly isReady: boolean;
+}
+`);
+  expect(await subject(inInterface, tsOptions)).toBe(inInterface);
 });

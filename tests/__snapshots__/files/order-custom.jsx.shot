@@ -20,8 +20,8 @@ exports[`File: order-custom.jsx 1`] = `
  * which have to be loaded (\`getIds\`) and a way to efficiently load them in
  * synchronously and asynchronous contexts (\`load\`).
  *
- * The set of ids to be loaded is a superset of \`load\`. If some of these ids
- * are in \`loaded\`, the corresponding components will have to reloaded.
+ * The set of ids to be loaded is a superset of \`load\`. If some of these ids are
+ * in \`loaded\`, the corresponding components will have to reloaded.
  *
  * The ids in \`load\` and \`loaded\` may be in any order and can contain
  * duplicates.
@@ -35,8 +35,8 @@ exports[`File: order-custom.jsx 1`] = `
  * @returns {Loader}
  *
  * @typedef Loader
- * @property {() => string[]} getIds A function to get all ids of the
- *   components to load.
+ * @property {() => string[]} getIds A function to get all ids of the components
+ *   to load.
  *
  *   The returned ids will be duplicate-free, alias-free and in load order.
  * @property {LoadFunction} load A functional interface to load components.
@@ -47,8 +47,8 @@ exports[`File: order-custom.jsx 1`] = `
  * ) => T} LoadFunction
  *   A functional interface to load components.
  *
- *   The \`loadComponent\` function will be called for every component in the
- *   order in which they have to be loaded.
+ *   The \`loadComponent\` function will be called for every component in the order
+ *   in which they have to be loaded.
  *
  *   The \`chainer\` is useful for asynchronous loading and its \`series\` and
  *   \`parallel\` functions can be thought of as \`Promise#then\` and

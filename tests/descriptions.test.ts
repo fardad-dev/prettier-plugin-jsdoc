@@ -1303,6 +1303,25 @@ test("Nested list after a code block in a tight list item", async () => {
   expect(await subject(result)).toEqual(result);
 });
 
+test("Should keep the escaped end of a comment", async () => {
+  const code = `/** Matches src/**\\/*.ts files. */
+const a = 1;
+
+/**
+ * Turns off a rule with /* eslint-disable *\\/ in the file.
+ *
+ * - A list item with *\\/ in it
+ *
+ * @param {string} glob A pattern like src/**\\/*.ts
+ */
+function b(glob) {}
+`;
+  const result = await subject(code);
+
+  expect(result).toEqual(code);
+  expect(await subject(result)).toEqual(result);
+});
+
 test("Images and link titles", async () => {
   const input = `/**
  * See ![the logo](logo.png) and ![](icon.png "Icon").

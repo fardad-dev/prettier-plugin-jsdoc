@@ -238,7 +238,10 @@ export const getParser = (
           comment.value += formattedTag;
         }
 
-        comment.value = comment.value.trimEnd();
+        comment.value = comment.value
+          .trimEnd()
+          // Formatting drops the backslash of `*\/`, which would end the comment early
+          .replace(/\*\//g, "*\\/");
 
         if (comment.value) {
           comment.value = addStarsToTheBeginningOfTheLines(

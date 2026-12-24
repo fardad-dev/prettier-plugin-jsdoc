@@ -2,7 +2,7 @@ import { format, BuiltInParserName } from "prettier";
 import { DESCRIPTION, EXAMPLE, TODO } from "./tags.js";
 import { AllOptions } from "./types.js";
 import { capitalizer, formatCode } from "./utils.js";
-import { Root, Content, Link, Image, Text, List } from "mdast";
+import { Root, Content, Text, List } from "mdast";
 import { TAGS_PEV_FORMATE_DESCRIPTION } from "./roles.js";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
@@ -48,6 +48,10 @@ function descriptionEndLine({
   }
 
   return "";
+}
+
+function formatTitle(title?: string | null): string {
+  return title ? ` "${title.replace(/"/g, '\\"')}"` : "";
 }
 
 interface FormatOptions {
@@ -208,10 +212,7 @@ async function formatDescription(
       return `\\\n`;
     }
 
-    return ((mdAst as Text).value ||
-      (mdAst as Link).title ||
-      (mdAst as Image).alt ||
-      "") as string;
+    return (mdAst as Text).value || "";
   }
 
   async function stringyfy(
@@ -421,9 +422,16 @@ async function formatDescription(
               )} ${await stringyfy(ast, intention, mdAst)}`;
             }
 
-            case "link":
-            case "image": {
-              return `[${await stringyfy(ast, intention, mdAst)}](${ast.url})`;
+            case "link": {
+              return `[${await stringyfy(ast, intention, mdAst)}](${ast.url}${formatTitle(ast.title)})`;
+            }
+
+            case "image":
+            case "imageReference": {
+              return text.slice(
+                ast.position?.start.offset,
+                ast.position?.end.offset,
+              );
             }
 
             case "linkReference": {
@@ -432,7 +440,7 @@ async function formatDescription(
               }]`;
             }
             case "definition": {
-              return `\n\n[${ast.label}]: ${ast.url}`;
+              return `\n\n[${ast.label}]: ${ast.url}${formatTitle(ast.title)}`;
             }
 
             case "blockquote": {

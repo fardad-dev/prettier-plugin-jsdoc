@@ -1277,3 +1277,20 @@ test("Nested list after a code block in a tight list item", async () => {
 `);
   expect(await subject(result)).toEqual(result);
 });
+
+test("Images and link titles", async () => {
+  const input = `/**
+ * See ![the logo](logo.png) and ![](icon.png "Icon").
+ *
+ * [![Build](badge.svg)](https://example.com "Build \\"status\\"")
+ *
+ * ![chart][chart]
+ *
+ * [chart]: chart.png "Chart"
+ *
+ * @param {string} a Shown in ![a screenshot](a.png)
+ */
+`;
+
+  expect(await subject(input)).toEqual(input);
+});

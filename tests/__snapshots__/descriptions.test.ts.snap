@@ -915,7 +915,7 @@ exports[`matches prettier markdown format 1`] = `
  * - With a [link] (/to/somewhere)
  * - And [another one][another one]
  *
- * [another one]: http://example.com
+ * [another one]: http://example.com "Example title"
  *
  * Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur
  * consectetur maximus risus, sed maximus tellus tincidunt et.

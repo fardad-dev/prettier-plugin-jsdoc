@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.9.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.7.1...v1.9.0) (2026-12-24)
+
+
+### Features
+
+* add jsdocBracketSpacing ([01c13e1](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/01c13e1e1b49d8de54136744fdcd912b2fb267e5))
+
+
+### Bug Fixes
+
+* capitalize description starting on next line ([#276](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/276)) ([f6324bc](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/f6324bcabab3ff46bd8eba5eb140c25bc4d8a033))
+* handle parser re-entry from chaining plugins ([#262](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/262)) ([a8b84fe](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/a8b84fe3a9e94d6655c8e4c288e1d925244e3644)), closes [#254](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/254)
+* improve plugin search logic to prevent infinite recursion ([#255](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/255)) ([7699758](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/7699758e78e6d9ecf7ca8eca9385b97cd717c01e))
+* keep brackets at the start of a nameless tag description ([#274](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/274)) ([f37c931](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/f37c931ee0dbac09a4615d95f414a2ff183636a7))
+* keep horizontal rules in descriptions ([#281](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/281)) ([31116a7](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/31116a773cdbac7f28444e583c2d977a9ce2def3))
+* keep images and link titles in descriptions ([#282](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/282)) ([f6d103b](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/f6d103bfbe0671b98463317a0930420f0db629a5))
+* keep list spacing and indentation in descriptions ([#278](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/278)) ([e5823c4](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/e5823c496bbcc9c1c1249a5eade0e485862664d6)), closes [#264](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/264)
+* respecting quote style in type imports ([#257](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/257)) ([c930e0d](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/c930e0dbca86c3bae9e535b2721ae8b34b7c5084))
+* stop adding a period before the Default note on every format ([#277](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/277)) ([91aeea0](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/91aeea0096fea91d5619f3ce963a63330b85f921))
+* stop repeating the description in balance mode ([#280](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/280)) ([07ecdee](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/07ecdee4911ef183ec4d29464e4a4a46f636ffbb))
+* wrap JSDoc using printed indentation ([#279](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/279)) ([6b828bb](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/6b828bbe8dfbe473d798c937dba741e6a6fcc8cb)), closes [#273](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/273)
+
 ### [1.8.1](https://github.com/hosseinmd/prettier-plugin-jsdoc/compare/v1.8.0...v1.8.1) (2026-05-26)
 
 

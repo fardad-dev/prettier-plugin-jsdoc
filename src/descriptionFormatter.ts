@@ -408,6 +408,14 @@ async function formatDescription(
               )} ${await stringyfy(ast, intention, mdAst)}`;
             }
 
+            case "thematicBreak": {
+              const rule = text.slice(
+                ast.position?.start.offset,
+                ast.position?.end.offset,
+              );
+              return `\n\n${intention}${rule}`;
+            }
+
             case "link":
             case "image": {
               return `[${await stringyfy(ast, intention, mdAst)}](${ast.url})`;

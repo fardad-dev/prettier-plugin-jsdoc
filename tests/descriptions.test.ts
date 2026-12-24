@@ -1302,3 +1302,30 @@ test("Nested list after a code block in a tight list item", async () => {
 `);
   expect(await subject(result)).toEqual(result);
 });
+
+test("Horizontal rules", async () => {
+  const input = `/**
+ * The target element.
+ *
+ * ---
+ *
+ * Some more notes here.
+ *
+ * ***
+ *
+ * - Item
+ *
+ *   ___
+ *
+ *   More
+ *
+ * @param {string} a Desc
+ *
+ *   ---
+ *
+ *   More
+ */
+`;
+
+  expect(await subject(input)).toEqual(input);
+});

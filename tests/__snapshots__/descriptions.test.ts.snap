@@ -909,6 +909,8 @@ exports[`matches prettier markdown format 1`] = `
  *
  * Pilot|Airport|Hours --|:--:|--: John Doe|SKG|1338 Jane Roe|JFK|314
  *
+ * - - - - - - - - - - - - - - -
+ *
  * - List
  * - With a [link] (/to/somewhere)
  * - And [another one][another one]

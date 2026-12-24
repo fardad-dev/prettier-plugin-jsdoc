@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.9.1](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.0...v1.9.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep an escaped comment end in descriptions ([#283](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/283)) ([aff5397](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/aff539702d7d39beadbbd09c88b4803912eec254))
+
 ## [1.9.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.7.1...v1.9.0) (2026-12-24)
 
 

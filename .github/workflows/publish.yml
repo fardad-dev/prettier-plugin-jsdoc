@@ -1,0 +1,102 @@
+name: Release
+
+# Manual release. Bumps the version from the conventional commits, updates
+# CHANGELOG.md, pushes the release commit and tag to master, then publishes
+# to npm.
+#
+# Start it from the Actions tab ("Run workflow") or with
+# `gh workflow run publish.yml`.
+on:
+  workflow_dispatch:
+    inputs:
+      release-as:
+        description: Version bump (auto = decided from the commit messages)
+        type: choice
+        default: auto
+        options: [auto, patch, minor, major]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Releases are only cut from master of the main repository.
+    if: github.repository == 'fardad-dev/prettier-plugin-jsdoc' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # push the release commit and tag
+      id-token: write # OIDC token for npm trusted publishing, no NPM_TOKEN needed
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # standard-version needs the full history and tags
+
+      # Trusted publishing needs Node >= 22.14 and npm >= 11.5.1.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install yarn
+        run: npm install -g yarn@1.22.22
+
+      - name: Install project dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run tests
+        run: yarn test
+
+      # If an earlier run pushed the release commit but failed to publish, the
+      # version in package.json is not on npm yet. Publish that version as-is
+      # instead of bumping a second time.
+      - name: Check whether the current version is already on npm
+        id: check
+        run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$name/$version")
+          case "$status" in
+            200)
+              echo "$name@$version is on npm, bumping to the next version."
+              echo "bump=true" >> "$GITHUB_OUTPUT"
+              ;;
+            404)
+              echo "::notice::$name@$version was never published, publishing it without a new bump."
+              echo "bump=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::Unexpected response $status from the npm registry."
+              exit 1
+              ;;
+          esac
+
+      - name: Bump version and update changelog
+        if: steps.check.outputs.bump == 'true'
+        env:
+          RELEASE_AS: ${{ inputs.release-as }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$RELEASE_AS" = "auto" ]; then
+            yarn standard-version
+          else
+            yarn standard-version --release-as "$RELEASE_AS"
+          fi
+
+      # Push before publishing: a rejected push aborts with nothing on npm,
+      # and a failed publish can be retried by running the workflow again.
+      - name: Push release commit and tag
+        if: steps.check.outputs.bump == 'true'
+        run: git push --follow-tags origin HEAD:master
+
+      # `npm publish` runs the `prepare` script first, which does the full
+      # build (including the UMD bundle that `yarn test` skips).
+      - name: Publish to npm
+        run: npm publish

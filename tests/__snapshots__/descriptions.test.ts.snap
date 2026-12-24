@@ -519,9 +519,9 @@ exports[`code in description 1`] = `
  *
  * - When a touch was activated (typically you highlight)
  * - When a touch was deactivated (typically you unhighlight)
- * - When a touch was "pressed" - a touch ended while still within the geometry of
- *   the element, and no other element (like scroller) has "stolen" touch lock
- *   ("responder") (Typically you bounce the element).
+ * - When a touch was "pressed" - a touch ended while still within the geometry
+ *   of the element, and no other element (like scroller) has "stolen" touch
+ *   lock ("responder") (Typically you bounce the element).
  *
  * A good tap interaction isn't as simple as you might think. There should be a
  * slight delay before showing a highlight when starting a touch. If a
@@ -591,7 +591,8 @@ exports[`code in description 1`] = `
  *   },
  * \`\`\`
  *
- * - There are more advanced methods you can implement (see documentation below):
+ * - There are more advanced methods you can implement (see documentation
+ *   below):
  *
  * \`\`\`js
  *   touchableGetHighlightDelayMS: function() {
@@ -723,8 +724,8 @@ exports[`description new line with dash 1`] = `
  *
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
- *   dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
+ *   view dismiss.
  * - However, without catching the scroll view mid-bounce (while it is
  *   motionless), if you drag far enough for the scroll view to become responder
  *   (and therefore drag the scroll view a bit), any backswipe navigation of a
@@ -737,8 +738,8 @@ function scrollResponderHandleTerminationRequest() {
 /**
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
- *   dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
+ *   view dismiss.
  */
 function scrollResponderHandleTerminationRequest() {
   return !this.state.observedScrollSinceBecomingResponder;
@@ -747,8 +748,8 @@ function scrollResponderHandleTerminationRequest() {
 /**
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
- *   dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
+ *   view dismiss.
  */
 function scrollResponderHandleTerminationRequest() {
   return !this.state.observedScrollSinceBecomingResponder;
@@ -997,13 +998,13 @@ exports[`numbers and code in description 3`] = `
  * The script uses two heuristics to determine whether the keyboard is being
  * used:
  *
- * 1. A keydown event occurred lorem ipsum dolor sit amet, consectetur adipiscing
- *    elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
- *    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
- *    aliqimmediately before a focus event;
+ * 1. A keydown event occurred lorem ipsum dolor sit amet, consectetur
+ *    adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
+ *    magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
+ *    laboris nisi ut aliqimmediately before a focus event;
  *
- * 2. A focus evenlorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
- *    eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+ * 2. A focus evenlorem ipsum dolor sit amet, consectetur adipiscing elit, sed
+ *    do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
  *    minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliqt
  *    happened on an element which requires keyboard interaction (e.g., a text
  *    field);
@@ -1029,8 +1030,8 @@ exports[`numbers and code in description 4`] = `
  *    ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis
  *    dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies
  *    nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim.
- * 2. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim
- *    justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum
+ * 2. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In
+ *    enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum
  *    felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus
  *    elementum semper nisi. Aenean vulputate eleifend tellus.
  *

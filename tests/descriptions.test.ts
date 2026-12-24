@@ -1365,3 +1365,35 @@ test("Horizontal rules", async () => {
 
   expect(await subject(input)).toEqual(input);
 });
+
+test("List item first line stays within printWidth including marker", async () => {
+  const input = `interface State {
+  /**
+   * Intro.
+   *
+   * - The current image has finished its fade-in animation (so there are no "jumps" in the animation, and there is no need for the user to be able to hit Next every .5 seconds).
+   * 10. The current image has finished its fade-in animation (so there are no "jumps" in the animation, and there is no need for the user to be able to hit Next every .5 seconds).
+   */
+  readonly isReady: boolean;
+}
+`;
+  const result = await subject(input, {
+    parser: "typescript",
+    printWidth: 100,
+  });
+
+  for (const line of result.split("\n")) {
+    expect(line.length).toBeLessThanOrEqual(100);
+  }
+  expect(result).toContain(
+    `   * - The current image has finished its fade-in animation (so there are no "jumps" in the\n` +
+      `   *   animation, and there is no need for the user to be able to hit Next every .5 seconds).`,
+  );
+  expect(result).toContain(
+    `   * 10. The current image has finished its fade-in animation (so there are no "jumps" in the\n` +
+      `   *     animation, and there is no need for the user to be able to hit Next every .5 seconds).`,
+  );
+  expect(await subject(result, { parser: "typescript", printWidth: 100 })).toEqual(
+    result,
+  );
+});

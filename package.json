@@ -34,12 +34,12 @@
   "author": "Hossein mohammadi (hosseinm.developer@gmail.com)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/hosseinmd/prettier-plugin-jsdoc/issues"
+    "url": "https://github.com/fardad-dev/prettier-plugin-jsdoc/issues"
   },
-  "homepage": "https://github.com/hosseinmd/prettier-plugin-jsdoc#readme",
+  "homepage": "https://github.com/fardad-dev/prettier-plugin-jsdoc#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hosseinmd/prettier-plugin-jsdoc.git"
+    "url": "git+https://github.com/fardad-dev/prettier-plugin-jsdoc.git"
   },
   "devDependencies": {
     "prettier-plugin-tailwindcss": "^0.7.1",

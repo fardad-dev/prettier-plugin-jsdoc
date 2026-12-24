@@ -75,7 +75,6 @@ async function formatDescription(
 
   const { printWidth } = options;
   const { tagStringLength = 0, beginningSpace } = formatOptions;
-  const originalText = text; // Save original text for nowrap mode
 
   /**
    * change list with dash to dot for example:
@@ -338,45 +337,33 @@ async function formatDescription(
                   // Main logic: Determine wrapping strategy
                   const isBalanceMode =
                     options.jsdocLineWrappingStyle === "balance";
-                  const originalHasLineBreaks = originalText.includes("\n");
-                  const shouldTryBalanceMode =
-                    isBalanceMode && originalHasLineBreaks;
+                  const lines = _paragraph
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter((line) => line.length > 0);
 
                   let result: string;
 
-                  if (shouldTryBalanceMode) {
-                    const originalLines = originalText
-                      .split("\n")
-                      .map((line) => line.trim())
-                      .filter((line) => line.length > 0);
-
-                    const effectiveMaxWidth =
-                      tag === DESCRIPTION && tagStringLength > 0
-                        ? printWidth - tagStringLength
-                        : printWidth - intention.length;
-
-                    const allLinesFit = originalLines.every(
-                      (line) => line.length <= effectiveMaxWidth,
+                  if (isBalanceMode && lines.length > 1) {
+                    const allLinesFit = lines.every(
+                      (line) => intention.length + line.length <= printWidth,
                     );
-                    const hasMultipleLines = originalLines.length > 1;
 
-                    if (allLinesFit && hasMultipleLines) {
+                    if (allLinesFit) {
                       // Preserve original line breaks
-                      const formattedLines = originalLines.map(
-                        (line, index) => {
-                          const isFirstLine = index === 0;
-                          const isLastLine = index === originalLines.length - 1;
+                      const formattedLines = lines.map((line, index) => {
+                        const isFirstLine = index === 0;
+                        const isLastLine = index === lines.length - 1;
 
-                          let formatted = line;
-                          if (isFirstLine) {
-                            formatted = applyCapitalization(formatted);
-                          }
-                          if (isLastLine) {
-                            formatted = applyTrailingDot(formatted);
-                          }
-                          return formatted;
-                        },
-                      );
+                        let formatted = line;
+                        if (isFirstLine) {
+                          formatted = applyCapitalization(formatted);
+                        }
+                        if (isLastLine) {
+                          formatted = applyTrailingDot(formatted);
+                        }
+                        return formatted;
+                      });
 
                       result = joinWithIndentation(formattedLines);
                     } else {
@@ -420,6 +407,14 @@ async function formatDescription(
               return `\n\n${intention}${"#".repeat(
                 ast.depth,
               )} ${await stringyfy(ast, intention, mdAst)}`;
+            }
+
+            case "thematicBreak": {
+              const rule = text.slice(
+                ast.position?.start.offset,
+                ast.position?.end.offset,
+              );
+              return `\n\n${intention}${rule}`;
             }
 
             case "link": {

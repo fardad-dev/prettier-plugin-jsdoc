@@ -321,8 +321,7 @@ exports[`Markdown link 1`] = `
 
 exports[`Markdown table replaced  1`] = `
 "/**
- * @param options Options object for setting file system flags (default:
- *   \`"r"\`):
+ * @param options Options object for setting file system flags (default: \`"r"\`):
  *
  *   | flags   | description                                                                                                    |
  *   | ------- | -------------------------------------------------------------------------------------------------------------- |
@@ -656,25 +655,25 @@ exports[`description contain paragraph 3`] = `
    * Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
    * tempor incididunt ut labore et dolore magna aliqua.
    *
-   * Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
-   * ut aliquip ex ea commodo consequat. Duis aute irure dolor in
-   * reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-   * pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa
-   * qui officia deserunt mollit anim id est laborum.
+   * Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+   * aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
+   * voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint
+   * occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
+   * anim id est laborum.
    *
    * Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
    * tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
    * veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
    * commodo consequat. Duis aute irure dolor in reprehenderit in voluptate
-   * velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint
-   * occaecat cupidatat non proident, sunt in culpa qui officia deserunt
-   * mollit anim id est laborum. Lorem ipsum dolor sit amet, consectetur
-   * adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-   * magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-   * laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in
-   * reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-   * pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa
-   * qui officia deserunt mollit anim id est laborum.
+   * velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat
+   * cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
+   * est laborum. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
+   * do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+   * minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
+   * ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate
+   * velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat
+   * cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id
+   * est laborum.
    */
   a() {}
 }
@@ -719,18 +718,17 @@ exports[`description contain paragraph 4`] = `
 exports[`description new line with dash 1`] = `
 "/**
  * We will allow the scroll view to give up its lock iff it acquired the lock
- * during an - animation. This is a very useful default that happens to
- * satisfy many common user experiences.
+ * during an - animation. This is a very useful default that happens to satisfy
+ * many common user experiences.
  *
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
- *   view dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
+ *   dismiss.
  * - However, without catching the scroll view mid-bounce (while it is
- *   motionless), if you drag far enough for the scroll view to become
- *   responder (and therefore drag the scroll view a bit), any backswipe
- *   navigation of a swipe gesture higher in the view hierarchy, should be
- *   rejected.
+ *   motionless), if you drag far enough for the scroll view to become responder
+ *   (and therefore drag the scroll view a bit), any backswipe navigation of a
+ *   swipe gesture higher in the view hierarchy, should be rejected.
  */
 function scrollResponderHandleTerminationRequest() {
   return !this.state.observedScrollSinceBecomingResponder;
@@ -739,8 +737,8 @@ function scrollResponderHandleTerminationRequest() {
 /**
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
- *   view dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
+ *   dismiss.
  */
 function scrollResponderHandleTerminationRequest() {
   return !this.state.observedScrollSinceBecomingResponder;
@@ -749,8 +747,8 @@ function scrollResponderHandleTerminationRequest() {
 /**
  * - Stop a scroll on the left edge, then turn that into an outer view's
  *   backswipe.
- * - Stop a scroll mid-bounce at the top, continue pulling to have the outer
- *   view dismiss.
+ * - Stop a scroll mid-bounce at the top, continue pulling to have the outer view
+ *   dismiss.
  */
 function scrollResponderHandleTerminationRequest() {
   return !this.state.observedScrollSinceBecomingResponder;
@@ -762,8 +760,8 @@ exports[`description new line with dash 2`] = `
 "/**
  * Measures the \`HitRect\` node on activation. The Bounding rectangle is with
  * respect to viewport - not page, so adding the \`pageXOffset/pageYOffset\`
- * should result in points that are in the same coordinate system as an
- * event's \`globalX/globalY\` data values.
+ * should result in points that are in the same coordinate system as an event's
+ * \`globalX/globalY\` data values.
  *
  * - Consider caching this for the lifetime of the component, or possibly being
  *   able to share this cache between any \`ScrollMap\` view.
@@ -910,6 +908,8 @@ exports[`matches prettier markdown format 1`] = `
  * \`\`\`
  *
  * Pilot|Airport|Hours --|:--:|--: John Doe|SKG|1338 Jane Roe|JFK|314
+ *
+ * - - - - - - - - - - - - - - -
  *
  * - List
  * - With a [link] (/to/somewhere)

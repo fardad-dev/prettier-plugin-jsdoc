@@ -2,9 +2,9 @@
 
 exports[`Inconsistant formatting 1`] = `
 "/**
- * Aliquip ex proident tempor eiusmod aliquip amet. Labore commodo nulla
- * tempor consequat exercitation incididunt non. Duis laboris reprehenderit
- * proident proident.
+ * Aliquip ex proident tempor eiusmod aliquip amet. Labore commodo nulla tempor
+ * consequat exercitation incididunt non. Duis laboris reprehenderit proident
+ * proident.
  *
  * @example
  *   const foo = 0;
@@ -12,8 +12,8 @@ exports[`Inconsistant formatting 1`] = `
  * @param id A test id.
  *
  * @throws Minim sit ad commodo ut dolore magna magna minim consequat. Ex
- *   consequat esse incididunt qui voluptate id voluptate quis ex et.
- *   Ullamco cillum nisi amet fugiat.
+ *   consequat esse incididunt qui voluptate id voluptate quis ex et. Ullamco
+ *   cillum nisi amet fugiat.
  *
  * @see {@link http://acme.com}
  */
@@ -22,9 +22,9 @@ exports[`Inconsistant formatting 1`] = `
 
 exports[`Tag group 1`] = `
 "/**
- * Aliquip ex proident tempor eiusmod aliquip amet. Labore commodo nulla
- * tempor consequat exercitation incididunt non. Duis laboris reprehenderit
- * proident proident.
+ * Aliquip ex proident tempor eiusmod aliquip amet. Labore commodo nulla tempor
+ * consequat exercitation incididunt non. Duis laboris reprehenderit proident
+ * proident.
  *
  * @example
  *   const foo = 0;

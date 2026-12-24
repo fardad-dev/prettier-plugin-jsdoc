@@ -40,6 +40,7 @@ export type PrettierComment = {
   value: string;
   start: number;
   end: number;
+  range?: [number, number];
   loc: Location;
 };
 

@@ -1220,6 +1220,31 @@ test("jsdocLineWrappingStyle balance with paraghraph in description", async () =
   expect(result4).toMatchSnapshot();
 });
 
+test("jsdocLineWrappingStyle balance keeps each paragraph and list item once", async () => {
+  const input = `/**
+ * First line of the first paragraph.
+ * Second line of the first paragraph.
+ *
+ * First line of the second paragraph.
+ * Second line of the second paragraph.
+ *
+ * - First item
+ *   on two lines
+ * - Second item
+ *
+ * @param {string} name First line
+ *   second line
+ *
+ *   Another paragraph
+ *   on two lines
+ */
+`;
+
+  expect(await subject(input, { jsdocLineWrappingStyle: "balance" })).toEqual(
+    input,
+  );
+});
+
 test("Blank lines in nested lists", async () => {
   const input = `/**
  * Spaced Repetition

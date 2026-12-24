@@ -117,6 +117,7 @@ export const getParser = (
           comment,
           text,
           options,
+          ast,
         );
 
         let maxTagTitleLength = 0;
@@ -416,29 +417,172 @@ function isBlockComment(comment: PrettierComment): boolean {
   return comment.type === "CommentBlock" || comment.type === "Block";
 }
 
+/**
+ * Comments are wrapped during parsing, before Prettier re-indents the code.
+ * Estimate the indentation of the printed comment from the AST so misindented
+ * input is wrapped for the column Prettier will actually use (and formatting
+ * is idempotent).
+ */
+const INDENTED_NODE_TYPES = new Set([
+  "BlockStatement",
+  "ClassBody",
+  "ObjectExpression",
+  "ArrayExpression",
+  "TSInterfaceBody",
+  "TSEnumBody",
+  "TSTypeLiteral",
+  "SwitchStatement",
+  "SwitchCase",
+]);
+
+// Prettier hugs these call arguments on the call's line, so the call itself
+// does not add an indentation level for content inside them.
+const SELF_INDENTING_ARGUMENT_TYPES = new Set([
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+  "ObjectExpression",
+  "ArrayExpression",
+  "ClassExpression",
+]);
+
 function getIndentationWidth(
   comment: PrettierComment,
   text: string,
   options: AllOptions,
+  ast?: AST,
 ): number {
-  const line = text.split(/\r\n?|\n/g)[comment.loc.start.line - 1];
-
-  let spaces = 0;
-  let tabs = 0;
-  for (let i = comment.loc.start.column - 1; i >= 0; i--) {
-    const c = line[i];
-    if (c === " ") {
-      spaces++;
-    } else if (c === "\t") {
-      tabs++;
-    } else {
-      break;
+  let indentation: number | undefined;
+  if (ast) {
+    const commentStart = comment.start ?? comment.range?.[0];
+    if (commentStart !== undefined) {
+      indentation =
+        getAstIndentationLevel(ast, commentStart) * options.tabWidth;
     }
   }
 
-  return options.printWidth - (spaces + tabs * options.tabWidth) - " * ".length;
+  if (indentation === undefined) {
+    const line = text.split(/\r\n?|\n/g)[comment.loc.start.line - 1];
+
+    let spaces = 0;
+    let tabs = 0;
+    for (let i = comment.loc.start.column - 1; i >= 0; i--) {
+      const c = line[i];
+      if (c === " ") {
+        spaces++;
+      } else if (c === "\t") {
+        tabs++;
+      } else {
+        break;
+      }
+    }
+    indentation = spaces + tabs * options.tabWidth;
+  }
+
+  return options.printWidth - indentation - " * ".length;
 }
 
+type AstNode = {
+  type?: unknown;
+  start?: unknown;
+  end?: unknown;
+  range?: unknown;
+  [key: string]: unknown;
+};
+
+type AstStep = {
+  node: AstNode;
+  childKey?: string;
+  childType?: string;
+};
+
+function containsOffset(node: unknown, offset: number): node is AstNode {
+  if (!node || typeof node !== "object") return false;
+  const { start, end, range } = node as AstNode;
+  const [nodeStart, nodeEnd] =
+    typeof start === "number" && typeof end === "number"
+      ? [start, end]
+      : Array.isArray(range) && range.length >= 2
+        ? range
+        : [];
+  return (
+    typeof nodeStart === "number" &&
+    typeof nodeEnd === "number" &&
+    nodeStart <= offset &&
+    offset <= nodeEnd
+  );
+}
+
+function getAstIndentationLevel(ast: unknown, offset: number): number {
+  const steps: AstStep[] = [];
+  let current: unknown = ast;
+  const skippedKeys = new Set([
+    "loc",
+    "range",
+    "comments",
+    "tokens",
+    "errors",
+    "parent",
+    "type",
+    "start",
+    "end",
+  ]);
+
+  while (current && typeof current === "object") {
+    if (Array.isArray(current)) {
+      current = current.find((item) => containsOffset(item, offset));
+      continue;
+    }
+
+    const node = current as AstNode;
+    if (!containsOffset(node, offset)) break;
+
+    const step: AstStep = { node };
+    steps.push(step);
+
+    let next: unknown;
+    let nextKey: string | undefined;
+    for (const [key, value] of Object.entries(node)) {
+      if (skippedKeys.has(key) || !value || typeof value !== "object") {
+        continue;
+      }
+      if (Array.isArray(value)) {
+        const child = value.find((item) => containsOffset(item, offset));
+        if (child) {
+          next = child;
+          nextKey = key;
+          break;
+        }
+      } else if (containsOffset(value, offset)) {
+        next = value;
+        nextKey = key;
+        break;
+      }
+    }
+
+    if (!next) break;
+    step.childKey = nextKey;
+    step.childType = (next as AstNode).type as string | undefined;
+    current = next;
+  }
+
+  let level = 0;
+  for (const { node, childKey, childType } of steps) {
+    if (typeof node.type !== "string") continue;
+
+    if (INDENTED_NODE_TYPES.has(node.type)) {
+      level++;
+    } else if (node.type === "CallExpression" || node.type === "NewExpression") {
+      if (
+        childKey === "arguments" &&
+        (!childType || !SELF_INDENTING_ARGUMENT_TYPES.has(childType))
+      ) {
+        level++;
+      }
+    }
+  }
+
+  return level;
+}
 const TAGS_ORDER_ENTRIES = Object.entries(TAGS_ORDER);
 /**
  * This will adjust the casing of tag titles, resolve synonyms, fix

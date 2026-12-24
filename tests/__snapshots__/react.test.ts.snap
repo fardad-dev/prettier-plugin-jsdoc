@@ -15,13 +15,13 @@ import { useLayout, useInlineStyle } from "./hooks";
  *   \`spacingOuter\` prop on the actual BarChart
  *
  *   Default is \`0.05\`
- * @property {number} [spacingInner] Spacing between the labels. Only
- *   applicable if \`scale=d3Scale.scaleBand\` and should then be equal to
- *   \`spacingInner\` prop on the actual BarChart
+ * @property {number} [spacingInner] Spacing between the labels. Only applicable
+ *   if \`scale=d3Scale.scaleBand\` and should then be equal to \`spacingInner\`
+ *   prop on the actual BarChart
  *
  *   Default is \`0.05\`
- * @property {d3Scale.scaleLinear} [scale] Should be the same as passed into
- *   the charts \`xScale\` Default is \`d3Scale.scaleLinear\`
+ * @property {d3Scale.scaleLinear} [scale] Should be the same as passed into the
+ *   charts \`xScale\` Default is \`d3Scale.scaleLinear\`
  * @property {() => any} [xAccessor] Default is \`({index}) => index\`
  * @property {number} [max]
  * @property {number} [min]

@@ -1010,3 +1010,13 @@ export const a = 1;
 `);
   expect(await subject(inInterface, tsOptions)).toBe(inInterface);
 });
+
+test.each([
+  "https://example.org/docs?tab=api#usage",
+  "https://example.org/docs?a=1&b=2#usage",
+  "https://example.org/docs?empty=",
+])("preserves @see URL %s across repeated formatting", async (url) => {
+  const result = await subject(`/** @see ${url} */`);
+  expect(result).toContain(`@see ${url}`);
+  expect(await subject(result)).toBe(result);
+});

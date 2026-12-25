@@ -239,6 +239,15 @@ async function formatDescription(
               const markerWidth = _listCount.length - 1 - intention.length;
               const _intention = intention + " ".repeat(markerWidth);
 
+              // Reserve the full first-line prefix width (`_intention.length`)
+              // because `breakDescriptionToLines` measures `str` without the
+              // prefix on the first iteration (it prepends `beginningSpace` only
+              // after the loop and on continuation lines).
+              const firstChild = (ast.children as Content[])[0];
+              if (firstChild && firstChild.type === "paragraph") {
+                (firstChild as any).firstLineOffset = _intention.length;
+              }
+
               const result = (await stringyfy(ast, _intention, mdAst)).trim();
 
               // Keep the blank lines between items of a loose list
@@ -331,6 +340,7 @@ async function formatDescription(
                       formatted,
                       printWidth,
                       intention,
+                      (ast as any).firstLineOffset || 0,
                     );
                   };
 
@@ -463,6 +473,7 @@ function breakDescriptionToLines(
   desContent: string,
   maxWidth: number,
   beginningSpace: string,
+  firstLineOffset = 0,
 ): string {
   let str = desContent.trim();
 
@@ -471,17 +482,18 @@ function breakDescriptionToLines(
   }
 
   let result = "";
-  while (str.length > maxWidth) {
+  let lineMaxWidth = maxWidth - firstLineOffset;
+  while (str.length > lineMaxWidth) {
     let sliceIndex = str.lastIndexOf(
       " ",
-      str.startsWith("\n") ? maxWidth + 1 : maxWidth,
+      str.startsWith("\n") ? lineMaxWidth + 1 : lineMaxWidth,
     );
     /**
      * When a str is a long word lastIndexOf will gives 4 every time loop
      * running unlimited time
      */
-    if (sliceIndex <= beginningSpace.length)
-      sliceIndex = str.indexOf(" ", beginningSpace.length + 1);
+    const minSlice = result ? beginningSpace.length : 0;
+    if (sliceIndex <= minSlice) sliceIndex = str.indexOf(" ", minSlice + 1);
 
     if (sliceIndex === -1) sliceIndex = str.length;
 
@@ -491,6 +503,7 @@ function breakDescriptionToLines(
       str = `${beginningSpace}${str}`;
       str = `\n${str}`;
     }
+    lineMaxWidth = maxWidth;
   }
 
   result += str;

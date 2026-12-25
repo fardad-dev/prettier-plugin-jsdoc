@@ -492,7 +492,8 @@ var Prism = (function (_self) {
 		 *
 		 * 1. \`before-sanity-check\`
 		 * 2. \`before-highlight\`
-		 * 3. All hooks of {@link Prism.highlight}. These hooks will be run by an asynchronous worker if \`async\` is \`true\`.
+		 * 3. All hooks of {@link Prism.highlight}. These hooks will be run by an asynchronous worker if \`async\` is
+		 *    \`true\`.
 		 * 4. \`before-insert\`
 		 * 5. \`after-highlight\`
 		 * 6. \`complete\`

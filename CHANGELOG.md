@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.9.2](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.1...v1.9.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* include list item marker width when wrapping first line ([#296](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/296)) ([2864100](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/28641005ecf27fc33d832798e1716085a07a7197))
+* preserve query strings and fragments in [@see](https://github.com/see) URLs ([#297](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/297)) ([da8a47b](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/da8a47bf79af5c8bca35ff9c45c2546f08c2802f))
+
 ### [1.9.1](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.0...v1.9.1) (2026-12-24)
 
 

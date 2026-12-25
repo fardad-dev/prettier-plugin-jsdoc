@@ -7,7 +7,7 @@ import {
   findPluginByParser,
   isDefaultTag,
 } from "./utils.js";
-import { DESCRIPTION, PARAM, RETURNS, EXAMPLE, IMPORT } from "./tags.js";
+import { DESCRIPTION, PARAM, RETURNS, EXAMPLE, IMPORT, SEE } from "./tags.js";
 import {
   TAGS_DESCRIPTION_NEEDED,
   TAGS_GROUP_HEAD,
@@ -98,7 +98,16 @@ export const getParser = (
 
               return typeTokenizer("preserve")(spec);
             },
-            nameTokenizer(),
+            (spec) => {
+              // A query string is part of the URL, not a parameter default.
+              if (
+                spec.tag.toLowerCase() === SEE &&
+                /^https?:\/\/\S*=/i.test(spec.source[0].tokens.description)
+              ) {
+                return spec;
+              }
+              return nameTokenizer()(spec);
+            },
             descriptionTokenizer("preserve"),
           ],
         })[0];

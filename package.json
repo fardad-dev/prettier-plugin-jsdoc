@@ -1,6 +1,6 @@
 {
   "name": "prettier-plugin-jsdoc",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "A Prettier plugin to format JSDoc comments.",
   "private": false,
   "type": "module",

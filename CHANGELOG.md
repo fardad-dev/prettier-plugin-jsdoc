@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.9.3](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.2...v1.9.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* put the template tag before the overload tag ([#298](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/298)) ([c273e10](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/c273e1087d93824f5cc7ef054b075e360ec440ba))
+
 ### [1.9.2](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.1...v1.9.2) (2026-12-25)
 
 

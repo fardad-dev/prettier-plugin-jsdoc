@@ -1397,3 +1397,40 @@ test("List item first line stays within printWidth including marker", async () =
     result,
   );
 });
+
+test("Alert blocks", async () => {
+  const input = `/**
+ * > [!NOTE]
+ * > Something to know.
+ * > More details here.
+ *
+ * Text between.
+ *
+ * - Item
+ *
+ *   > [!TIP]
+ *   > First paragraph.
+ *   >
+ *   > - One
+ *   > - Two
+ *
+ * @remarks
+ *   > [!WARNING] Title
+ *   > Something to avoid.
+ */
+`;
+
+  expect(await subject(input)).toEqual(input);
+});
+
+test("An alert block inside a quote does not grow", async () => {
+  const result = await subject(`/**
+ * > > [!NOTE]
+ * > > Something to know.
+ */
+`);
+
+  expect(result).toEqual(`/** > > [!NOTE] Something to know. */
+`);
+  expect(await subject(result)).toEqual(result);
+});

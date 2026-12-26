@@ -234,3 +234,64 @@ test("example with @this tag preserves indentation", async () => {
   expect(result2).toContain("  import { createServer }");
   expect(result2).toContain("    for (let i = 1; i <= 5; i++)");
 });
+
+test("Should keep decorators in the example", async () => {
+  const code = `/**
+ * Decorate my injectable service.
+ *
+ * @example
+ *   @Inject()
+ *   private readonly someService: SomeService;
+ *
+ * @example
+ *   // With a comment
+ *   @Inject() private readonly someService: SomeService;
+ */
+class SomeService {}
+`;
+  const result = await subject(code);
+
+  expect(result).toEqual(code);
+  expect(await subject(result)).toEqual(result);
+});
+
+test("Should end the example at the next tag, not at a decorator", async () => {
+  const result = await subject(
+    `/**
+ * @example
+ * @Component({ selector: 'app' })
+ * class App {
+ *   @Param('id') id: string;
+ *   @sealed
+ *   name: string;
+ * }
+ * @customTag {string} Not a decorator
+ *
+ * @example
+ *   foo()
+ *   @param {string} a Not a decorator
+ */
+function app(a) {}
+`,
+    { parser: "typescript" },
+  );
+
+  expect(result).toEqual(`/**
+ * @example
+ *   @Component({ selector: "app" })
+ *   class App {
+ *     @Param("id") id: string;
+ *     @sealed
+ *     name: string;
+ *   }
+ *
+ * @example
+ *   foo();
+ *
+ * @param {string} a Not a decorator
+ * @customTag {string} Not a decorator
+ */
+function app(a) {}
+`);
+  expect(await subject(result, { parser: "typescript" })).toEqual(result);
+});

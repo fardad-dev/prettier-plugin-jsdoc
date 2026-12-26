@@ -119,6 +119,7 @@ export const getParser = (
           return;
         }
 
+        mergeDecoratorsIntoExamples(parsed);
         normalizeTags(parsed);
         convertCommentDescToDescTag(parsed);
 
@@ -600,6 +601,60 @@ const TAGS_ORDER_ENTRIES = Object.entries(TAGS_ORDER);
  *
  * @param parsed
  */
+/**
+ * `comment-parser` starts a new tag at every line which begins with `@`. Add the
+ * decorators of an example back to the example they were cut from.
+ */
+function mergeDecoratorsIntoExamples(parsed: Block): void {
+  parsed.tags = parsed.tags.reduce<Spec[]>((tags, tag) => {
+    const previous = tags[tags.length - 1];
+
+    if (previous && isExample(previous) && isDecorator(tag, previous)) {
+      const code = tag.source.map(({ tokens }) =>
+        [
+          tokens.delimiter ? tokens.postDelimiter.slice(1) : tokens.start,
+          tokens.tag,
+          tokens.postTag,
+          tokens.type,
+          tokens.postType,
+          tokens.name,
+          tokens.postName,
+          tokens.description,
+        ].join(""),
+      );
+      previous.description += `\n${code.join("\n")}`;
+    } else {
+      tags.push(tag);
+    }
+
+    return tags;
+  }, []);
+}
+
+function isExample({ tag }: Spec): boolean {
+  const lower = tag.toLowerCase();
+  return lower === EXAMPLE || lower === "examples";
+}
+
+/**
+ * A decorator is either called or indented deeper than the example tag. The
+ * names are case-sensitive, `@Param()` is a decorator and `@param` is a tag.
+ */
+function isDecorator({ tag, source }: Spec, example: Spec): boolean {
+  const [name] = /^[\w$.]*/.exec(tag)!;
+  if (!name || name in TAGS_ORDER || name in TAGS_SYNONYMS) return false;
+  if (tag[name.length] === "(") return true;
+
+  const { tokens } = source[0];
+  const { tokens: exampleTokens } = example.source[0];
+
+  return tokens.delimiter && exampleTokens.delimiter
+    ? tokens.postDelimiter.length > exampleTokens.postDelimiter.length
+    : !tokens.delimiter &&
+        !exampleTokens.delimiter &&
+        tokens.start.length > exampleTokens.start.length;
+}
+
 function normalizeTags(parsed: Block): void {
   parsed.tags = parsed.tags.map(
     ({

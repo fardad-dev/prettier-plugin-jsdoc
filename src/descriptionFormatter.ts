@@ -2,9 +2,9 @@ import { format, BuiltInParserName } from "prettier";
 import { DESCRIPTION, EXAMPLE, TODO } from "./tags.js";
 import { AllOptions } from "./types.js";
 import { capitalizer, formatCode } from "./utils.js";
-import { Blockquote, Root, Content, Text, List } from "mdast";
+import { Blockquote, Root, Content, LinkReference, Text, List } from "mdast";
 import { TAGS_PEV_FORMATE_DESCRIPTION } from "./roles.js";
-import { fromMarkdown } from "mdast-util-from-markdown";
+import { Extension, Handle, fromMarkdown } from "mdast-util-from-markdown";
 
 const TABLE = "2@^5!~#sdE!_TABLE";
 
@@ -12,6 +12,31 @@ interface DescriptionEndLineParams {
   tag: string;
   isEndTag: boolean;
 }
+
+/** Add the source of an escape or a character reference to the text node. */
+const keepSource: Handle = function (token) {
+  const { line, column, offset } = token.end;
+  const text = this.stack.pop() as Text;
+  text.value += this.sliceSerialize(token);
+  text.position!.end = { line, column, offset };
+};
+
+/**
+ * `\*` and `&lt;` are decoded by default. The text is printed as markdown
+ * again, so decoding them would change what the description means.
+ */
+const keepEscapes: Extension = {
+  exit: {
+    characterEscapeValue() {},
+    characterEscape: keepSource,
+    characterReferenceValue() {},
+    characterReference: keepSource,
+    labelText(token) {
+      const reference = this.stack[this.stack.length - 2] as LinkReference;
+      reference.label = this.sliceSerialize(token);
+    },
+  },
+};
 
 const parserSynonyms = (lang: string): BuiltInParserName[] => {
   switch (lang) {
@@ -51,7 +76,10 @@ function descriptionEndLine({
 }
 
 function formatTitle(title?: string | null): string {
-  return title ? ` "${title.replace(/"/g, '\\"')}"` : "";
+  // Quotes which are already escaped stay as they are
+  return title
+    ? ` "${title.replace(/\\.|"/gs, (part) => (part === '"' ? '\\"' : part))}"`
+    : "";
 }
 
 interface FormatOptions {
@@ -132,7 +160,7 @@ async function formatDescription(
     "\n",
   );
 
-  const rootAst = fromMarkdown(text);
+  const rootAst = fromMarkdown(text, { mdastExtensions: [keepEscapes] });
 
   async function stringifyASTWithoutChildren(
     mdAst: Content | Root,

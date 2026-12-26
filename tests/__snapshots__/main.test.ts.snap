@@ -540,15 +540,15 @@ exports[`jsdoc tags 2`] = `
 
 exports[`non-escapable character 1`] = `
 "/**
- * \\
+ * \\\\
  *
- * \\-
+ * \\\\-
  */
 "
 `;
 
 exports[`non-escapable character 2`] = `
-"/** \\ */
+"/** \\\\ */
 "
 `;
 

@@ -250,7 +250,7 @@ export const getParser = (
 
         comment.value = comment.value
           .trimEnd()
-          // Formatting drops the backslash of `*\/`, which would end the comment early
+          // A `*/` in the formatted text would end the comment early
           .replace(/\*\//g, "*\\/");
 
         if (comment.value) {

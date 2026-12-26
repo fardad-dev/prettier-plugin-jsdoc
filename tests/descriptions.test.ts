@@ -1434,3 +1434,60 @@ test("An alert block inside a quote does not grow", async () => {
 `);
   expect(await subject(result)).toEqual(result);
 });
+
+test("Should keep backslash escapes and character references", async () => {
+  const code = `/**
+ * \\*Not emphasis\\*, \\_neither is this\\_, C:\\\\dir and \\\\\\\\server.
+ *
+ * Write &lt;div&gt; or &#42;x&#42;, a&nbsp;b and AT&T.
+ *
+ * > A quote with \\*stars\\*
+ *
+ * - 1\\. is not a nested list
+ *
+ * @param {string} a \\- A dash, a \\| pipe and an \\@ sign
+ * @returns {string} True if a \\>= b
+ */
+function a(a) {}
+`;
+  const result = await subject(code);
+
+  expect(result).toEqual(code);
+  expect(await subject(result)).toEqual(result);
+});
+
+test("Should keep escapes in links", async () => {
+  const code = `/**
+ * [A\\]b](http://a.com/\\)b "The \\"title\\" &quot;") and [x\\*y][c\\*d].
+ *
+ * [c\\*d]: http://b.com/a\\_b "The \\"title\\""
+ */
+const a = 1;
+`;
+  const result = await subject(code);
+
+  expect(result).toEqual(code);
+  expect(await subject(result)).toEqual(result);
+
+  // The label has to match the one of the definition
+  const shortcut = await subject(`/**
+ * See [a\\_b] and [c&amp;d][].
+ *
+ * [a\\_b]: http://a.com
+ *
+ * [c&amp;d]: http://b.com
+ */
+const a = 1;
+`);
+
+  expect(shortcut).toEqual(`/**
+ * See [a\\_b][a\\_b] and [c&amp;d][c&amp;d].
+ *
+ * [a\\_b]: http://a.com
+ *
+ * [c&amp;d]: http://b.com
+ */
+const a = 1;
+`);
+  expect(await subject(shortcut)).toEqual(shortcut);
+});

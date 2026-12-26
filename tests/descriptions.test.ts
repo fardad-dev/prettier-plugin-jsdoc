@@ -795,6 +795,28 @@ test("Markdown Table", async () => {
   expect(result5).toMatchSnapshot();
 });
 
+test("Markdown Table keeps pipes inside inline code", async () => {
+  const result = await subject(`/**
+ * | Scenario       | Pseudocode             | Outcome               |
+ * | :------------- | :--------------------- | --------------------- |
+ * | \`Ok || Err\`    | \`pipe(Ok, or(Err))\`    | \`Ok\`                  |
+ * | \`Err || Ok\`    | \`pipe(Err, or(Ok))\`    | \`Ok\`                  |
+ * | \`Err1 || Err2\` | \`pipe(Err1, or(Err2))\` | \`Err2\`                |
+ * | \`Ok1 || Ok2\`   | \`pipe(Ok1, or(Ok2))\`   | \`Ok1\` (first Ok wins) |
+ */
+`);
+
+  expect(result).toEqual(`/**
+ * | Scenario       | Pseudocode             | Outcome               |
+ * | :------------- | :--------------------- | --------------------- |
+ * | \`Ok || Err\`    | \`pipe(Ok, or(Err))\`    | \`Ok\`                  |
+ * | \`Err || Ok\`    | \`pipe(Err, or(Ok))\`    | \`Ok\`                  |
+ * | \`Err1 || Err2\` | \`pipe(Err1, or(Err2))\` | \`Err2\`                |
+ * | \`Ok1 || Ok2\`   | \`pipe(Ok1, or(Ok2))\`   | \`Ok1\` (first Ok wins) |
+ */
+`);
+});
+
 test("Jsdoc link in description", async () => {
   const result1 = await subject(`
 /**

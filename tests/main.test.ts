@@ -1020,3 +1020,19 @@ test.each([
   expect(result).toContain(`@see ${url}`);
   expect(await subject(result)).toBe(result);
 });
+
+test("preserves JSDoc containing merge conflict markers", async () => {
+  const code = `/**
+ * This line doesn't need to be here, but it illustrates the issue
+<<<<<<< HEAD:file.txt
+ * Other things in comment
+=======
+ * Other stuff in comment
+>>>>>>> 77976da35a11db4580b80ae27e8d65caf5208086:file.txt
+ * This line also doesn't need to be here, but it illustrates the issue
+ */
+function foo() {}
+`;
+
+  expect(await subject(code)).toBe(code);
+});

@@ -69,7 +69,12 @@ export const getParser = (
 
     await Promise.all(
       ast.comments.map(async (comment) => {
-        if (!isBlockComment(comment)) return;
+        if (
+          !isBlockComment(comment) ||
+          hasMergeConflictMarkers(comment.value)
+        ) {
+          return;
+        }
 
         const paramsOrder = getParamsOrders(text, comment);
         const originalValue = comment.value;
@@ -424,6 +429,31 @@ function getTagOrderWeight(tag: string, options: AllOptions): number {
 
 function isBlockComment(comment: PrettierComment): boolean {
   return comment.type === "CommentBlock" || comment.type === "Block";
+}
+
+const MERGE_CONFLICT_START = /^<{7}(?:\s|$)/;
+const MERGE_CONFLICT_SEPARATOR = /^={7}$/;
+const MERGE_CONFLICT_END = /^>{7}(?:\s|$)/;
+
+function hasMergeConflictMarkers(commentValue: string): boolean {
+  const lines = commentValue.split(/\r\n?|\n/).map((line) =>
+    line
+      .trimStart()
+      .replace(/^\*\s?/, "")
+      .trimEnd(),
+  );
+
+  const startIndex = lines.findIndex((line) => MERGE_CONFLICT_START.test(line));
+  if (startIndex === -1) return false;
+
+  const separatorIndex = lines.findIndex(
+    (line, index) => index > startIndex && MERGE_CONFLICT_SEPARATOR.test(line),
+  );
+  if (separatorIndex === -1) return false;
+
+  return lines.some(
+    (line, index) => index > separatorIndex && MERGE_CONFLICT_END.test(line),
+  );
 }
 
 /**

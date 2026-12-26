@@ -38,6 +38,24 @@ test("template for callback", async () => {
   expect(result2).toMatchSnapshot();
 });
 
+test("template stays before overload", async () => {
+  const code = `/**
+ * @template T
+ * @overload
+ * @param {T} value
+ * @returns {T}
+ */
+/** @param {unknown} value */
+function identity(value) {
+  return value;
+}
+`;
+
+  expect(await subject(code, { jsdocSeparateReturnsFromParam: false })).toBe(
+    code,
+  );
+});
+
 test("extends", async () => {
   const result = await subject(`
  /**

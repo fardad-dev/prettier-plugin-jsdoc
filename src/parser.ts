@@ -879,8 +879,12 @@ function addDefaultValueToDescription(tag: Spec): Spec {
   if (tag.optional && tag.default) {
     let { description } = tag;
 
-    // remove old note
-    description = description.replace(/(?:\s*Default\s+is\s+`.*?`\.?)+/g, "");
+    // remove old note; a long default value may be wrapped onto several lines,
+    // but it never continues after a blank line
+    description = description.replace(
+      /(?:\s*Default\s+is\s+`(?:[^`\n]|\n(?![ \t]*\n))*`\.?)+/g,
+      "",
+    );
     // the space before `*/` is kept in the description; it must not count as
     // "needs a `.`" below, or every format adds another one
     description = description.replace(/[ \t]+$/, "");

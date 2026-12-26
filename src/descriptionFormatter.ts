@@ -2,7 +2,7 @@ import { format, BuiltInParserName } from "prettier";
 import { DESCRIPTION, EXAMPLE, TODO } from "./tags.js";
 import { AllOptions } from "./types.js";
 import { capitalizer, formatCode } from "./utils.js";
-import { Root, Content, Text, List } from "mdast";
+import { Blockquote, Root, Content, Text, List } from "mdast";
 import { TAGS_PEV_FORMATE_DESCRIPTION } from "./roles.js";
 import { fromMarkdown } from "mdast-util-from-markdown";
 
@@ -449,6 +449,14 @@ async function formatDescription(
             }
 
             case "blockquote": {
+              if (isAlert(ast, text)) {
+                return `\n\n${text
+                  .slice(ast.position?.start.offset, ast.position?.end.offset)
+                  .split("\n")
+                  .map((line) => `${intention}${line.trimStart()}`)
+                  .join("\n")}`;
+              }
+
               const paragraph = await stringyfy(ast, "", mdAst);
               return `\n\n> ${paragraph
                 .trim()
@@ -467,6 +475,20 @@ async function formatDescription(
   result = result.replace(/^([!]+\?)/g, "");
 
   return result;
+}
+
+function isAlert(quote: Blockquote, text: string): boolean {
+  const start = quote.position?.start.offset ?? 0;
+  const linePrefix = text.slice(text.lastIndexOf("\n", start - 1) + 1, start);
+  const [firstBlock] = quote.children;
+  const marker =
+    firstBlock?.type === "paragraph" ? firstBlock.children[0] : undefined;
+
+  return (
+    !linePrefix.includes(">") &&
+    marker?.type === "text" &&
+    /^\[![a-z]+\]/i.test(marker.value)
+  );
 }
 
 function breakDescriptionToLines(

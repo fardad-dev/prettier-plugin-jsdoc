@@ -8,6 +8,66 @@ import { Extension, Handle, fromMarkdown } from "mdast-util-from-markdown";
 
 const TABLE = "2@^5!~#sdE!_TABLE";
 
+/** Protect inline-code pipes in table rows so Prettier does not treat them as column separators. */
+function maskPipesInInlineCode(line: string, placeholder: string): string {
+  let result = "";
+  let index = 0;
+
+  while (index < line.length) {
+    if (line[index] === "\\" && index + 1 < line.length) {
+      result += line.slice(index, index + 2);
+      index += 2;
+      continue;
+    }
+
+    if (line[index] !== "`") {
+      result += line[index];
+      index += 1;
+      continue;
+    }
+
+    let ticks = 1;
+    while (line[index + ticks] === "`") ticks += 1;
+
+    let searchFrom = index + ticks;
+    let closeIndex = -1;
+    while (searchFrom < line.length) {
+      if (line[searchFrom] !== "`") {
+        searchFrom += 1;
+        continue;
+      }
+      let closingTicks = 1;
+      while (line[searchFrom + closingTicks] === "`") closingTicks += 1;
+      if (closingTicks === ticks) {
+        closeIndex = searchFrom;
+        break;
+      }
+      searchFrom += closingTicks;
+    }
+
+    if (closeIndex === -1) {
+      result += line.slice(index, index + ticks);
+      index += ticks;
+      continue;
+    }
+
+    const delimiter = "`".repeat(ticks);
+    const content = line.slice(index + ticks, closeIndex);
+    result += delimiter + content.replace(/\|/g, placeholder) + delimiter;
+    index = closeIndex + ticks;
+  }
+
+  return result;
+}
+
+function getPipePlaceholder(text: string): string {
+  for (let codePoint = 0xe000; codePoint <= 0xf8ff; codePoint += 1) {
+    const candidate = String.fromCodePoint(codePoint);
+    if (!text.includes(candidate)) return candidate;
+  }
+  return "\uE000";
+}
+
 interface DescriptionEndLineParams {
   tag: string;
   isEndTag: boolean;
@@ -220,12 +280,18 @@ async function formatDescription(
         let result = tables?.[tableIndex] || "";
         tableIndex++;
         if (result) {
+          const placeholder = getPipePlaceholder(result);
+          const masked = result
+            .split("\n")
+            .map((line) => maskPipesInInlineCode(line, placeholder))
+            .join("\n");
           result = (
-            await format(result, {
+            await format(masked, {
               ...options,
               parser: "markdown",
             })
           ).trim();
+          result = result.split(placeholder).join("|");
         }
         return `${
           result

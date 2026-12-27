@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.10.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.4...v1.10.0) (2026-12-27)
+
+
+### Features
+
+* add jsdocLinesBetweenDescriptionAndTags ([#306](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/306)) ([92646d7](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/92646d7450407417400317001c33205e8fce35ed)), closes [#223](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/223)
+* support the parsers of @prettier/plugin-oxc ([#305](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/305)) ([56692c4](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/56692c420e9bce447f9cae7c98023cb37bf89529)), closes [#249](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/249)
+
+
+### Bug Fixes
+
+* keep backslash escapes in descriptions ([#300](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/300)) ([edf0f8f](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/edf0f8ffca569d7af6c5a7ef9edf1b0ac8cf8afc)), closes [#152](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/152)
+* keep decorators inside examples ([#302](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/302)) ([51710e1](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/51710e1ae0e208d9a3f02e1ffb0cd94f4a89d2b4)), closes [#224](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/224)
+* keep namespaces and attributes of import tags ([#307](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/307)) ([8e59718](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/8e59718494d9588b30122548f99c27f4656b4057))
+* preserve JSDoc comments containing merge conflict markers ([#301](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/301)) ([bf9d59a](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/bf9d59a30b3d4a0ec7c44a5c57eb3b4dea5ee596))
+* preserve pipes inside inline code in markdown tables ([#303](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/303)) ([044d853](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/044d8530f2cc6d068e2659d8305c70a728d78f96))
+* stop repeating a "Default is" note that wraps onto several lines ([#304](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/304)) ([4b4f8aa](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/4b4f8aaee37f3d53a425efef9a1bfa3afeffefe0))
+
 ### [1.9.4](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.3...v1.9.4) (2026-12-26)
 
 

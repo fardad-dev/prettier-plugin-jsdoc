@@ -798,12 +798,9 @@ function getParamsOrders(
   comment: PrettierComment,
 ): string[] | undefined {
   try {
-    const lines = text.split("\n");
-    let commentEnd = 0;
-    for (let i = 0; i < comment.loc.end.line - 1; i++) {
-      commentEnd += lines[i].length + 1;
-    }
-    commentEnd += comment.loc.end.column;
+    // Not every parser adds `loc` to the comments
+    const commentEnd = comment.end ?? comment.range?.[1];
+    if (commentEnd === undefined) return undefined;
 
     const textAfterComment = text.slice(commentEnd);
 

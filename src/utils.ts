@@ -232,6 +232,8 @@ async function formatCode(
   options: AllOptions,
 ): Promise<string> {
   const { printWidth, jsdocKeepUnParseAbleExampleIndent } = options;
+  // The code isn't the file, `file.d.ts` would only allow declarations in it
+  options = { ...options, filepath: undefined as any };
 
   if (
     result

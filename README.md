@@ -59,6 +59,14 @@ With other plugins:
 }
 ```
 
+This also works with the Oxc parsers of [`@prettier/plugin-oxc`](https://github.com/prettier/prettier/tree/main/packages/plugin-oxc):
+
+```json
+{
+  "plugins": ["@prettier/plugin-oxc", "prettier-plugin-jsdoc"]
+}
+```
+
 `prettier.config.js`:
 
 ```js

@@ -44,6 +44,7 @@
   "devDependencies": {
     "prettier-plugin-tailwindcss": "^0.7.1",
     "@commitlint/config-conventional": "^14.1.0",
+    "@prettier/plugin-oxc": "^0.2.5",
     "@rollup/plugin-commonjs": "^21.0.3",
     "@rollup/plugin-json": "^4.1.0",
     "@rollup/plugin-node-resolve": "^13.1.3",

@@ -132,10 +132,10 @@ function addStarsToTheBeginningOfTheLines(
   options: AllOptions,
 ): string {
   if (
-    (options.jsdocCommentLineStrategy === "singleLine" &&
-      numberOfAStringInString(comment.trim(), "\n") === 0) ||
-    (options.jsdocCommentLineStrategy === "keep" &&
-      numberOfAStringInString(originalComment, "\n") === 0)
+    numberOfAStringInString(comment.trim(), "\n") === 0 &&
+    (options.jsdocCommentLineStrategy === "singleLine" ||
+      (options.jsdocCommentLineStrategy === "keep" &&
+        numberOfAStringInString(originalComment, "\n") === 0))
   ) {
     return `* ${comment.trim()} `;
   }

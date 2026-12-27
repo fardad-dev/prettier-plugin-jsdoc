@@ -63,6 +63,48 @@ describe("Comment Line Strategy", () => {
 
     expect(result1).toMatchSnapshot();
   });
+  test("keep single which becomes multi", async () => {
+    const options = { jsdocCommentLineStrategy: "keep" } as const;
+    const result = await subject(
+      `/** This description is on a single line, but it is too long to stay there because of the print width */
+const a = 1;
+
+class A {
+  /** @param {string} name This tag is also too long to stay on a single line of the file */
+  b(name) {}
+
+  /** @import {B, C} from "a" */
+  c;
+}
+`,
+      options,
+    );
+
+    expect(result).toEqual(`/**
+ * This description is on a single line, but it is too long to stay there
+ * because of the print width
+ */
+const a = 1;
+
+class A {
+  /**
+   * @param {string} name This tag is also too long to stay on a single line of
+   *   the file
+   */
+  b(name) {}
+
+  /**
+   * @import {
+   *   B,
+   *   C
+   * } from "a"
+   */
+  c;
+}
+`);
+    expect(await subject(result, options)).toEqual(result);
+  });
+
   test("singleLine ", async () => {
     const result2 = await subject(
       `

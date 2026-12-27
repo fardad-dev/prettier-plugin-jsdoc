@@ -42,6 +42,7 @@ const stringify = async (
     useTabs,
     tabWidth,
     jsdocSeparateTagGroups,
+    jsdocLinesBetweenDescriptionAndTags,
     jsdocBracketSpacing,
   } = options;
   const gap = " ".repeat(jsdocSpaces);
@@ -184,6 +185,7 @@ const stringify = async (
   tagString += descriptionEndLine({
     tag,
     isEndTag: tagIndex === finalTagsArray.length - 1,
+    linesAfterDescription: jsdocLinesBetweenDescriptionAndTags,
   });
 
   return tagString;

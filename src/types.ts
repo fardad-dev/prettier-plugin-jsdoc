@@ -16,6 +16,8 @@ export interface JsdocOptions {
   jsdocCommentLineStrategy: "singleLine" | "multiline" | "keep";
   jsdocSeparateReturnsFromParam: boolean;
   jsdocSeparateTagGroups: boolean;
+  /** @default 1 */
+  jsdocLinesBetweenDescriptionAndTags: number;
   jsdocAddDefaultToDescription: boolean;
   jsdocCapitalizeDescription: boolean;
   jsdocPreferCodeFences: boolean;

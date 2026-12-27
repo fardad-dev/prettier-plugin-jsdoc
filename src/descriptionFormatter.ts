@@ -11,6 +11,7 @@ const TABLE = "2@^5!~#sdE!_TABLE";
 interface DescriptionEndLineParams {
   tag: string;
   isEndTag: boolean;
+  linesAfterDescription: number;
 }
 
 /** Add the source of an escape or a character reference to the text node. */
@@ -67,12 +68,17 @@ const parserSynonyms = (lang: string): BuiltInParserName[] => {
 function descriptionEndLine({
   tag,
   isEndTag,
+  linesAfterDescription,
 }: DescriptionEndLineParams): string {
-  if ([DESCRIPTION, EXAMPLE, TODO].includes(tag) && !isEndTag) {
-    return "\n";
+  if (isEndTag) {
+    return "";
   }
 
-  return "";
+  if (tag === DESCRIPTION) {
+    return "\n".repeat(linesAfterDescription);
+  }
+
+  return [EXAMPLE, TODO].includes(tag) ? "\n" : "";
 }
 
 function formatTitle(title?: string | null): string {

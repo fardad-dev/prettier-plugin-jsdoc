@@ -322,3 +322,63 @@ test("type imports with double quote", async () => {
 
   expect(result).toMatchSnapshot();
 });
+
+test("type imports of a namespace", async () => {
+  const result = await subject(`
+/**
+ * @import * as z from 'modulea'
+ * @import   Default,   * as ns from "modulea"
+ * @import {A} from "modulea"
+ * @import {B} from "modulea"
+ */
+let a;
+`);
+
+  // They can't be merged with the named imports
+  expect(result).toEqual(`/**
+ * @import * as z from "modulea"
+ * @import Default, * as ns from "modulea"
+ * @import {
+ *   A,
+ *   B
+ * } from "modulea"
+ */
+let a;
+`);
+  expect(await subject(result)).toEqual(result);
+});
+
+test("type imports with attributes", async () => {
+  const result = await subject(`
+/**
+ * @import {C} from './modulec'
+ * @import {B} from 'moduleb' with {
+ *   "resolution-mode": "import"
+ * }
+ * @import {A} from 'moduleb'
+ */
+let a;
+`);
+
+  expect(result).toEqual(`/**
+ * @import {B} from "moduleb" with { "resolution-mode": "import" }
+ * @import {A} from "moduleb"
+ * @import {C} from "./modulec"
+ */
+let a;
+`);
+  expect(await subject(result)).toEqual(result);
+});
+
+test("type imports which are not understood are kept", async () => {
+  const code = `/**
+ * @import {type D, E} from 'd'
+ * @import {"a name" as A, F} from 'e'
+ * @import {B} from 'f' A comment
+ * @import {C} from "g"
+ */
+let a;
+`;
+
+  expect(await subject(code)).toEqual(code);
+});

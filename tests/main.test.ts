@@ -101,6 +101,70 @@ function f(x) {}
 `);
 });
 
+test("Default is note that wraps stays idempotent", async () => {
+  const input = `/**
+ * @param {Object} [options={ retries: 3, timeout: 1000, verbose: false, cache: true }] The options
+ */
+function a(options) {}
+`;
+
+  const once = await subject(input);
+  const twice = await subject(once);
+
+  expect(once).toMatchInlineSnapshot(`
+"/**
+ * @param {Object} [options={ retries: 3, timeout: 1000, verbose: false, cache: true }]
+ *   The options. Default is \`{ retries: 3, timeout: 1000, verbose: false, cache:
+ *   true }\`
+ */
+function a(options) {}
+"
+`);
+  expect(twice).toBe(once);
+});
+
+test("Default is note that wraps is updated when the default changes", async () => {
+  const input = `/**
+ * @param {Object} [options={ retries: 5 }] The options. Default is \`{ retries: 3,
+ *   timeout: 1000 }\`
+ */
+function a(options) {}
+`;
+
+  const result = await subject(input);
+
+  expect(result).toMatchInlineSnapshot(`
+"/**
+ * @param {Object} [options={ retries: 5 }] The options. Default is \`{ retries:
+ *   5 }\`
+ */
+function a(options) {}
+"
+`);
+});
+
+test("Default is note removal does not reach into the next paragraph", async () => {
+  const input = `/**
+ * @param {string} [name=John] The name. Default is \`unclosed
+ *
+ *   Another paragraph about \`code\`
+ */
+function a(name) {}
+`;
+
+  const result = await subject(input);
+
+  expect(result).toMatchInlineSnapshot(`
+"/**
+ * @param {string} [name=John] The name. Default is \`unclosed
+ *
+ *   Another paragraph about \`code\`. Default is \`John\`
+ */
+function a(name) {}
+"
+`);
+});
+
 test("Should convert to single line if necessary", async () => {
   const Result1 = await subject(`/** single line description*/`);
   const Result2 = await subject(`/**

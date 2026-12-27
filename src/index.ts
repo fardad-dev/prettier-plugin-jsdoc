@@ -175,7 +175,7 @@ const options = {
     category: "jsdoc",
     default: true,
     description:
-      "Split import tags with multiple named imports into multiple lines",
+      "Always split import tags with multiple named imports into multiple lines. If false, only tags longer than the print width are split",
   },
   jsdocFormatImports: {
     name: "jsdocFormatImports",

@@ -274,6 +274,64 @@ test("type imports with named import line splitting turned off", async () => {
   expect(result).toMatchSnapshot();
 });
 
+test("type imports longer than the print width are split", async () => {
+  const options = {
+    jsdocNamedImportLineSplitting: false,
+    jsdocPrintWidth: 38,
+  };
+  // The first import is as long as the print width allows, the second is one
+  // character longer
+  const result = await subject(
+    `
+/**
+ * @import {One, Two, Three4} from 'a'
+ * @import {One, Two, Three45} from 'b'
+ * @import {OnlyOneNameWhichCanNotBeSplit} from 'c'
+ */
+/**
+ * @import {One} from 'd'
+ * @import Default, {Two, Three} from 'd'
+ */
+class A {
+  /**
+   * @import {One, Two, Three4} from 'a'
+   */
+  a;
+}
+`,
+    options,
+  );
+
+  expect(result).toEqual(`/**
+ * @import {One, Three4, Two} from "a"
+ * @import {
+ *   One,
+ *   Three45,
+ *   Two
+ * } from "b"
+ * @import {OnlyOneNameWhichCanNotBeSplit} from "c"
+ */
+/**
+ * @import Default, {
+ *   One,
+ *   Three,
+ *   Two
+ * } from "d"
+ */
+class A {
+  /**
+   * @import {
+   *   One,
+   *   Three4,
+   *   Two
+   * } from "a"
+   */
+  a;
+}
+`);
+  expect(await subject(result, options)).toEqual(result);
+});
+
 test("type imports with no import formatting", async () => {
   const result = await subject(
     `

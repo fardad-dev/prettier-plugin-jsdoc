@@ -163,7 +163,10 @@ export const getParser = (
           });
 
         // Group tags
-        tags = sortTags(tags, paramsOrder, options);
+        tags = sortTags(tags, paramsOrder, {
+          ...options,
+          printWidth: commentContentPrintWidth,
+        });
 
         if (options.jsdocSeparateReturnsFromParam) {
           tags = tags.flatMap((tag, index) => {
@@ -996,29 +999,40 @@ function writeImportDetailsToSpec(
     (a.alias ?? a.name).localeCompare(b.alias ?? b.name),
   );
 
+  const getDescription = (makeMultiLine: boolean) => {
+    const importClauses = [];
+    if (defaultImport) importClauses.push(defaultImport);
+    if (namespaceImport) importClauses.push(`* as ${namespaceImport}`);
+    if (namedImports.length > 0) {
+      const typeString = namedImports
+        .map((t) => {
+          const val = t.alias ? `${t.name} as ${t.alias}` : `${t.name}`;
+          return makeMultiLine ? `  ${val}` : val;
+        })
+        .join(makeMultiLine ? ",\n" : ", ");
+      const namedImportClause = makeMultiLine
+        ? `{\n${typeString}\n}`
+        : options.jsdocNamedImportPadding
+          ? `{ ${typeString} }`
+          : `{${typeString}}`;
+      importClauses.push(namedImportClause);
+    }
+    const quote = options.singleQuote ? "'" : '"';
+    const description = `${importClauses.join(", ")} from ${quote}${src}${quote}`;
+    return attributes ? `${description} ${attributes}` : description;
+  };
+
   // write the merged import details to the spec description
-  const importClauses = [];
-  if (defaultImport) importClauses.push(defaultImport);
-  if (namespaceImport) importClauses.push(`* as ${namespaceImport}`);
-  if (namedImports.length > 0) {
-    const makeMultiLine =
-      options.jsdocNamedImportLineSplitting && namedImports.length > 1;
-    const typeString = namedImports
-      .map((t) => {
-        const val = t.alias ? `${t.name} as ${t.alias}` : `${t.name}`;
-        return makeMultiLine ? `  ${val}` : val;
-      })
-      .join(makeMultiLine ? ",\n" : ", ");
-    const namedImportClause = makeMultiLine
-      ? `{\n${typeString}\n}`
-      : options.jsdocNamedImportPadding
-        ? `{ ${typeString} }`
-        : `{${typeString}}`;
-    importClauses.push(namedImportClause);
+  spec.description = getDescription(false);
+  const tagLength =
+    `@${IMPORT}`.length + options.jsdocSpaces + spec.description.length;
+
+  if (
+    namedImports.length > 1 &&
+    (options.jsdocNamedImportLineSplitting || tagLength > options.printWidth)
+  ) {
+    spec.description = getDescription(true);
   }
-  const quote = options.singleQuote ? "'" : '"';
-  spec.description = `${importClauses.join(", ")} from ${quote}${src}${quote}`;
-  if (attributes) spec.description += ` ${attributes}`;
 }
 
 /** The src of any import tag, also of the ones which are kept as written */

@@ -204,13 +204,14 @@ Like code tags (` ```js `), header tags like `# Header`, or other Markdown featu
 
 | Key                                   | Type                              | Default      | Description                                                                                                                                                             |
 | :------------------------------------ | :-------------------------------- | :----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `jsdocSpaces`                         | Number                            | 1            |
-| `jsdocDescriptionWithDot`             | Boolean                           | false        |
-| `jsdocDescriptionTag`                 | Boolean                           | false        |
-| `jsdocVerticalAlignment`              | Boolean                           | false        |
-| `jsdocKeepUnParseAbleExampleIndent`   | Boolean                           | false        |
-| `jsdocCommentLineStrategy`            | ("singleLine","multiline","keep") | "singleLine" |
-| `jsdocCapitalizeDescription`          | Boolean                           | true         |
+| `jsdocSpaces`                         | Number                            | 1            | How many spaces separate a tag, its type, its name and its description                                                                                                  |
+| `jsdocDescriptionWithDot`             | Boolean                           | false        | End descriptions with a dot                                                                                                                                             |
+| `jsdocDescriptionTag`                 | Boolean                           | false        | Write the `@description` tag in front of the description of a comment                                                                                                   |
+| `jsdocVerticalAlignment`              | Boolean                           | false        | Align the types, names and descriptions of the tags in a comment                                                                                                        |
+| `jsdocKeepUnParseAbleExampleIndent`   | Boolean                           | false        | Keep the indentation of an `@example` which can't be formatted, such as pseudocode                                                                                      |
+| `jsdocCommentLineStrategy`            | ("singleLine","multiline","keep") | "singleLine" | When to put a comment on a single line. "singleLine": whenever its content is only one line. "multiline": never. "keep": only if it already was on a single line        |
+| `jsdocCapitalizeDescription`          | Boolean                           | true         | Start descriptions with a capital letter                                                                                                                                |
+| `jsdocAddDefaultToDescription`        | Boolean                           | true         | Add the default value of a parameter or property to its description                                                                                                     |
 | `jsdocSeparateReturnsFromParam`       | Boolean                           | false        | Adds a space between last `@param` and `@returns`                                                                                                                       |
 | `jsdocSeparateTagGroups`              | Boolean                           | false        | Adds a space between tag groups                                                                                                                                         |
 | `jsdocLinesBetweenDescriptionAndTags` | Number                            | 1            | How many blank lines will be between the description and the tags                                                                                                       |

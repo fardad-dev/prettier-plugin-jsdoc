@@ -243,6 +243,20 @@ function getMergedParser(
   return cached;
 }
 
+/**
+ * Prettier doesn't include the Oxc parsers, `mergeParsers` finds them in the
+ * plugins of the user. All parsers of JS share the other functions.
+ */
+const oxcParser: prettier.Parser = {
+  ...parserBabel.parsers.babel,
+  astFormat: "estree-oxc",
+  parse() {
+    throw new Error(
+      'Add "@prettier/plugin-oxc" to the plugins, before "prettier-plugin-jsdoc"',
+    );
+  },
+};
+
 const parsers = {
   // JS - Babel
   get babel() {
@@ -261,6 +275,13 @@ const parsers = {
   // JS - TypeScript
   get typescript(): prettier.Parser {
     return getMergedParser(parserTypescript.parsers.typescript, "typescript");
+  },
+  // JS - Oxc, needs @prettier/plugin-oxc
+  get oxc() {
+    return getMergedParser(oxcParser, "oxc");
+  },
+  get "oxc-ts"() {
+    return getMergedParser(oxcParser, "oxc-ts");
   },
   get "jsdoc-parser"() {
     // Backward compatible, don't use this in new version since 1.0.0

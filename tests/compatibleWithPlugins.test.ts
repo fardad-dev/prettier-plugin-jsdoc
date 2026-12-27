@@ -297,3 +297,75 @@ const testFunction = (text, defaultValue) => true;
     expect(resultJsdocLast).toEqual(resultChainingLast);
   });
 });
+
+// The installed @prettier/plugin-oxc can't format comments with Prettier 3.6
+const [major, minor] = prettier.version.split(".").map(Number);
+const describeOxc = major > 3 || minor >= 7 ? describe : describe.skip;
+
+describeOxc("combined with @prettier/plugin-oxc", () => {
+  const code = `/**
+ * a description which is long enough to be wrapped, because the line does not fit in the print width
+ * @param {  String } text the text
+ * @param {Number} size the size
+ * @return {Boolean} always true
+ */
+const testFunction = (size, text) => <p className="p-4 flex">{text}</p>;
+
+class A {
+      /** @type { Array<string> } */
+      names = [];
+}
+`;
+
+  test.each([
+    ["file.jsx", "babel"],
+    ["file.tsx", "typescript"],
+  ])("Should format %s like the %s parser", async (filepath, parser) => {
+    const expected = await prettier.format(code, {
+      parser,
+      plugins: ["prettier-plugin-jsdoc"],
+    });
+    const options = {
+      filepath,
+      plugins: ["@prettier/plugin-oxc", "prettier-plugin-jsdoc"],
+    };
+    const result = await prettier.format(code, options);
+
+    expect(result).toContain("@returns {Boolean} Always true");
+    // Tags are sorted like the parameters
+    expect(result).toMatch(/@param {Number} size [^@]+@param {String} text /);
+    expect(result).toEqual(expected);
+    expect(await prettier.format(result, options)).toEqual(result);
+  });
+
+  test("Should format examples in a declaration file", async () => {
+    const result = await prettier.format(
+      `/**
+ * @example
+ *   foo( 'a' )
+ */
+export declare function foo(a: string): void;
+`,
+      {
+        filepath: "file.d.ts",
+        plugins: ["@prettier/plugin-oxc", "prettier-plugin-jsdoc"],
+      },
+    );
+
+    expect(result).toContain('*   foo("a");');
+  });
+
+  test("Should keep the changes of a plugin in between", async () => {
+    const result = await prettier.format(code, {
+      filepath: "file.jsx",
+      plugins: [
+        "@prettier/plugin-oxc",
+        "prettier-plugin-tailwindcss",
+        "prettier-plugin-jsdoc",
+      ],
+    });
+
+    expect(result).toContain("@returns {Boolean} Always true");
+    expect(result).toContain('className="flex p-4"');
+  });
+});

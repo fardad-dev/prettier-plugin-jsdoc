@@ -292,7 +292,6 @@ function sortTags(
   let canGroupNextTags = false;
   let shouldSortAgain = false;
   const importDetailsBySource: { [tag: string]: ImportDetails[] } = {};
-  const importSourceByDescription: { [description: string]: string } = {};
 
   const tagGroups = tags.reduce<Spec[][]>((tagGroups, cur) => {
     if (
@@ -310,7 +309,12 @@ function sortTags(
     if (options.jsdocFormatImports && cur.tag === IMPORT) {
       const importDetails = getImportDetails(cur);
       if (importDetails) {
-        if (options.jsdocMergeImports) {
+        // a namespace or attributes only belong to their own tag
+        if (
+          options.jsdocMergeImports &&
+          !importDetails.namespaceImport &&
+          !importDetails.attributes
+        ) {
           const existingImport = importDetailsBySource[importDetails.src];
           if (existingImport) {
             importDetailsBySource[importDetails.src].push(importDetails);
@@ -320,8 +324,6 @@ function sortTags(
           importDetailsBySource[importDetails.src] = [importDetails];
         } else {
           writeImportDetailsToSpec(importDetails, options);
-          importSourceByDescription[importDetails.spec.description] =
-            importDetails.src;
         }
       }
     }
@@ -354,7 +356,6 @@ function sortTags(
         { src, defaultImport, namedImports, spec: firstImpSpec },
         options,
       );
-      importSourceByDescription[firstImpSpec.description] = src;
     });
   }
 
@@ -378,8 +379,8 @@ function sortTags(
 
       // sorts imports by source and places third party modes at the top
       if (options.jsdocFormatImports && a.tag === IMPORT && b.tag === IMPORT) {
-        const aSrc = importSourceByDescription[a.description] ?? a.description;
-        const bSrc = importSourceByDescription[b.description] ?? a.description;
+        const aSrc = getImportSource(a);
+        const bSrc = getImportSource(b);
         const aVal = aSrc.startsWith(".") ? 1 : 0;
         const bVal = bSrc.startsWith(".") ? 1 : 0;
         if (aVal === bVal) return aSrc.localeCompare(bSrc);
@@ -961,6 +962,10 @@ type ImportDetails = {
   /** the source of the module that types were imported from */
   src: string;
   defaultImport?: string;
+  /** the name of the namespace (EX: "* as B" is "B") */
+  namespaceImport?: string;
+  /** EX: `with { "resolution-mode": "import" }` */
+  attributes?: string;
   /** the types that were imported */
   namedImports: {
     name: string;
@@ -976,7 +981,14 @@ function writeImportDetailsToSpec(
   importDetails: ImportDetails,
   options: AllOptions,
 ) {
-  const { defaultImport, namedImports, src, spec } = importDetails;
+  const {
+    defaultImport,
+    namespaceImport,
+    namedImports,
+    src,
+    attributes,
+    spec,
+  } = importDetails;
 
   // sort the import details
   namedImports.sort((a, b) =>
@@ -986,6 +998,7 @@ function writeImportDetailsToSpec(
   // write the merged import details to the spec description
   const importClauses = [];
   if (defaultImport) importClauses.push(defaultImport);
+  if (namespaceImport) importClauses.push(`* as ${namespaceImport}`);
   if (namedImports.length > 0) {
     const makeMultiLine =
       options.jsdocNamedImportLineSplitting && namedImports.length > 1;
@@ -1004,31 +1017,57 @@ function writeImportDetailsToSpec(
   }
   const quote = options.singleQuote ? "'" : '"';
   spec.description = `${importClauses.join(", ")} from ${quote}${src}${quote}`;
+  if (attributes) spec.description += ` ${attributes}`;
+}
+
+/** The src of any import tag, also of the ones which are kept as written */
+function getImportSource({ description }: Spec): string {
+  return description.match(/from\s*["']([^"'\n]+)["']/)?.[1] ?? description;
 }
 
 /**
- * Extracts the defaultImports, namedImports, and src associated with a given import tag.
+ * Extracts the imports and the src associated with a given import tag. Returns
+ * null when a part of the tag isn't understood, so that it's kept as written.
  */
 function getImportDetails(spec: Spec): ImportDetails | null {
-  // step 1: capture the default import, named import clause, and src
+  // step 1: capture the import clause, src and attributes
   const match = spec.description.match(
-    /([^\s\\,\\{\\}]+)?(?:[^\\{\\}]*)\{?([^\\{\\}]*)?\}?(?:\s+from\s+)[\\'\\"](\S+)[\\'\\"]/s,
+    /^(.*?)\sfrom\s*["']([^"'\n]+)["']\s*(with\s*\{[^{}]*\})?\s*;?\s*$/s,
   );
   if (!match) return null;
+  const [, clause, src, attributes] = match;
 
-  const defaultImport = match[1] || "";
-  const namedImportsClause = match[2] || "";
-  const src = match[3] || "";
-
-  // step 2: get all named imports from the named import section
-  const typeMatches = namedImportsClause.matchAll(
-    /([^\s\\,\\{\\}]+)(?:\s+as\s+)?([^\s\\,\\{\\}]+)?/g,
+  // step 2: get the default import and the namespace or named imports
+  const clauseMatch = clause.match(
+    /^\s*(?:([^\s,{}*"']+)\s*(?:,\s*(?=[*{])|$))?(?:\*\s*as\s+([^\s,{}*"']+)|\{([^{}]*)\})?\s*$/,
   );
+  if (!clauseMatch) return null;
+  const [, defaultImport, namespaceImport, namedImportsClause = ""] =
+    clauseMatch;
 
+  // step 3: get all named imports from the named import section
   const namedImports = [];
-  for (const typeMatch of typeMatches) {
-    namedImports.push({ name: typeMatch[1], alias: typeMatch[2] });
+  for (const namedImport of namedImportsClause.split(",")) {
+    if (!namedImport.trim()) continue;
+
+    const nameMatch = namedImport.match(
+      /^\s*([^\s"']+)(?:\s+as\s+([^\s"']+))?\s*$/,
+    );
+    if (!nameMatch) return null;
+
+    namedImports.push({ name: nameMatch[1], alias: nameMatch[2] });
   }
 
-  return { spec, src, namedImports, defaultImport };
+  if (!defaultImport && !namespaceImport && namedImports.length === 0) {
+    return null;
+  }
+
+  return {
+    spec,
+    src,
+    namedImports,
+    defaultImport,
+    namespaceImport,
+    attributes: attributes?.replace(/\s+/g, " "),
+  };
 }

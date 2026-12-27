@@ -101,6 +101,68 @@ function f(x) {}
 `);
 });
 
+test.each<[string, boolean, string]>([
+  ["js", false, " Size"],
+  ["", true, " Size"],
+  ["", false, " Size"],
+  ["", false, ""],
+])(
+  "Default is note stays outside code (lang=%j, jsdocPreferCodeFences=%s, prose=%j)",
+  async (lang, jsdocPreferCodeFences, prose) => {
+    const block = [
+      " *   ```" + lang,
+      " *   const n = size * 2;",
+      " *   ```",
+    ].join("\n");
+    const input = `/**
+ * @param {number} [size=4]${prose}
+ *
+${block}
+ */
+`;
+    const options = { jsdocPreferCodeFences };
+    const example =
+      lang || jsdocPreferCodeFences
+        ? input
+        : input.replace(block, " *       const n = size * 2;");
+    const once = await subject(input, options);
+    const twice = await subject(once, options);
+    const thrice = await subject(twice, options);
+
+    expect(once).toBe(example.replace(" */", " *\n *   Default is `4`\n */"));
+    expect(twice).toBe(once);
+    expect(thrice).toBe(once);
+    expect(
+      await subject(input, { ...options, jsdocAddDefaultToDescription: false }),
+    ).toBe(example);
+  },
+);
+
+test("Default is note changes without rewriting the example", async () => {
+  const input = `/**
+ * @param {number} [size=8] Size
+ *
+ *   \`\`\`js
+ *   const message = "Default is \`x\`";
+ *   \`\`\`
+ *
+ *   Default is \`4\`
+ */
+`;
+  const result = await subject(input);
+
+  expect(result).toBe(input.replace("`4`", "`8`"));
+  expect(await subject(result)).toBe(result);
+});
+
+test("Default is note follows punctuation after inline code", async () => {
+  const input = "/** @param {number} [size=4] Use `size` */";
+  const result = await subject(input);
+
+  expect(result).toBe(input.replace(" */", ". Default is `4` */\n"));
+  expect(await subject(result)).toBe(result);
+});
+
 test("Default is note that wraps stays idempotent", async () => {
   const input = `/**
  * @param {Object} [options={ retries: 3, timeout: 1000, verbose: false, cache: true }] The options

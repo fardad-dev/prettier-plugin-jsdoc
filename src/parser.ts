@@ -1,4 +1,5 @@
 import { parse, Spec, Block, tokenizers } from "comment-parser";
+import { fromMarkdown } from "mdast-util-from-markdown";
 import {
   addStarsToTheBeginningOfTheLines,
   convertToModernType,
@@ -877,12 +878,23 @@ function addDefaultValueToDescription(tag: Spec): Spec {
   if (tag.optional && tag.default) {
     let { description } = tag;
 
-    // remove old note; a long default value may be wrapped onto several lines,
-    // but it never continues after a blank line
-    description = description.replace(
-      /(?:\s*Default\s+is\s+`(?:[^`\n]|\n(?![ \t]*\n))*`\.?)+/g,
-      "",
-    );
+    // A long default may wrap onto several lines, but not past a blank line.
+    const oldNote = /(?:\s*Default\s+is\s+`(?:[^`\n]|\n(?![ \t]*\n))*`\.?)+/g;
+
+    // Untagged fences can become indented code (two spaces for the tag,
+    // four for the code). Only remove notes from the prose around examples.
+    let prefix = "";
+    let offset = 0;
+    if (/\n(?:[ \t]*(?:`{3,}|~{3,})| {6})/.test(description)) {
+      for (const block of fromMarkdown(description).children) {
+        if (block.type !== "code") continue;
+        const { start, end } = block.position!;
+        prefix += description.slice(offset, start.offset).replace(oldNote, "");
+        prefix += description.slice(start.offset, end.offset);
+        offset = end.offset!;
+      }
+    }
+    description = description.slice(offset).replace(oldNote, "");
     // the space before `*/` is kept in the description; it must not count as
     // "needs a `.`" below, or every format adds another one
     description = description.replace(/[ \t]+$/, "");
@@ -892,11 +904,12 @@ function addDefaultValueToDescription(tag: Spec): Spec {
       description += ".";
     }
 
-    description += ` Default is \`${tag.default}\``;
+    const separator = prefix && !description.trim() ? "\n\n" : " ";
+    description += `${separator}Default is \`${tag.default}\``;
 
     return {
       ...tag,
-      description: description.trim(),
+      description: prefix ? prefix + description : description.trim(),
     };
   } else {
     return tag;

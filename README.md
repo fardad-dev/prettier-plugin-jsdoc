@@ -202,24 +202,25 @@ Like code tags (` ```js `), header tags like `# Header`, or other Markdown featu
 
 ## Options
 
-| Key                                 | Type                              | Default      | Description                                                                                                                                                             |
-| :---------------------------------- | :-------------------------------- | :----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `jsdocSpaces`                       | Number                            | 1            |
-| `jsdocDescriptionWithDot`           | Boolean                           | false        |
-| `jsdocDescriptionTag`               | Boolean                           | false        |
-| `jsdocVerticalAlignment`            | Boolean                           | false        |
-| `jsdocKeepUnParseAbleExampleIndent` | Boolean                           | false        |
-| `jsdocCommentLineStrategy`          | ("singleLine","multiline","keep") | "singleLine" |
-| `jsdocCapitalizeDescription`        | Boolean                           | true         |
-| `jsdocSeparateReturnsFromParam`     | Boolean                           | false        | Adds a space between last `@param` and `@returns`                                                                                                                       |
-| `jsdocSeparateTagGroups`            | Boolean                           | false        | Adds a space between tag groups                                                                                                                                         |
-| `jsdocPreferCodeFences`             | Boolean                           | false        | Always fence code blocks (surround them by triple backticks)                                                                                                            |
-| `jsdocEmptyCommentStrategy`         | ("remove","keep")                 | "remove"     | How to handle empty JSDoc comment blocks                                                                                                                                |
-| `jsdocBracketSpacing`               | Boolean                           | false        | Whether to add spaces inside JSDoc type brackets. `{string}` (false) vs `{ string }` (true)                                                                             |
-| `tsdoc`                             | Boolean                           | false        | See [TSDoc](#tsdoc)                                                                                                                                                     |
-| `jsdocPrintWidth`                   | Number                            | undefined    | If you don't set the value to `jsdocPrintWidth`, `printWidth` will be used as `jsdocPrintWidth`                                                                         |
-| `jsdocLineWrappingStyle`            | String                            | "greedy"     | "greedy": lines wrap as soon as they reach `printWidth`. "balance": preserve existing line breaks if lines are shorter than `printWidth`, otherwise use greedy wrapping |
-| `jsdocTagsOrder`                    | String (object)                   | undefined    | See [Custom Tags Order](doc/CUSTOM_TAGS_ORDER.md)                                                                                                                       |
+| Key                                   | Type                              | Default      | Description                                                                                                                                                             |
+| :------------------------------------ | :-------------------------------- | :----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jsdocSpaces`                         | Number                            | 1            |
+| `jsdocDescriptionWithDot`             | Boolean                           | false        |
+| `jsdocDescriptionTag`                 | Boolean                           | false        |
+| `jsdocVerticalAlignment`              | Boolean                           | false        |
+| `jsdocKeepUnParseAbleExampleIndent`   | Boolean                           | false        |
+| `jsdocCommentLineStrategy`            | ("singleLine","multiline","keep") | "singleLine" |
+| `jsdocCapitalizeDescription`          | Boolean                           | true         |
+| `jsdocSeparateReturnsFromParam`       | Boolean                           | false        | Adds a space between last `@param` and `@returns`                                                                                                                       |
+| `jsdocSeparateTagGroups`              | Boolean                           | false        | Adds a space between tag groups                                                                                                                                         |
+| `jsdocLinesBetweenDescriptionAndTags` | Number                            | 1            | How many blank lines will be between the description and the tags                                                                                                       |
+| `jsdocPreferCodeFences`               | Boolean                           | false        | Always fence code blocks (surround them by triple backticks)                                                                                                            |
+| `jsdocEmptyCommentStrategy`           | ("remove","keep")                 | "remove"     | How to handle empty JSDoc comment blocks                                                                                                                                |
+| `jsdocBracketSpacing`                 | Boolean                           | false        | Whether to add spaces inside JSDoc type brackets. `{string}` (false) vs `{ string }` (true)                                                                             |
+| `tsdoc`                               | Boolean                           | false        | See [TSDoc](#tsdoc)                                                                                                                                                     |
+| `jsdocPrintWidth`                     | Number                            | undefined    | If you don't set the value to `jsdocPrintWidth`, `printWidth` will be used as `jsdocPrintWidth`                                                                         |
+| `jsdocLineWrappingStyle`              | String                            | "greedy"     | "greedy": lines wrap as soon as they reach `printWidth`. "balance": preserve existing line breaks if lines are shorter than `printWidth`, otherwise use greedy wrapping |
+| `jsdocTagsOrder`                      | String (object)                   | undefined    | See [Custom Tags Order](doc/CUSTOM_TAGS_ORDER.md)                                                                                                                       |
 
 ### TSDoc
 

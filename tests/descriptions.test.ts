@@ -1513,3 +1513,51 @@ const a = 1;
 `);
   expect(await subject(shortcut)).toEqual(shortcut);
 });
+
+test("Should use jsdocLinesBetweenDescriptionAndTags", async () => {
+  const code = `/**
+ * A list:
+ *
+ * - One
+ *
+ * @type {ModuleConfig}
+ *
+ * @example
+ *   foo();
+ * @see bar
+ */
+const a = 1;
+`;
+  const none = await subject(code, { jsdocLinesBetweenDescriptionAndTags: 0 });
+
+  // Only the line between the description and the first tag is removed
+  expect(none).toEqual(`/**
+ * A list:
+ *
+ * - One
+ * @example
+ *   foo();
+ *
+ * @type {ModuleConfig}
+ * @see bar
+ */
+const a = 1;
+`);
+  expect(
+    await subject(none, { jsdocLinesBetweenDescriptionAndTags: 0 }),
+  ).toEqual(none);
+
+  // The lines are added again
+  const one = await subject(none);
+
+  expect(one).toContain(" * - One\n *\n * @example");
+  expect(
+    await subject(one, { jsdocLinesBetweenDescriptionAndTags: 2 }),
+  ).toContain(" * - One\n *\n *\n * @example");
+
+  expect(
+    await subject("/** Only text */\nconst a = 1;\n", {
+      jsdocLinesBetweenDescriptionAndTags: 2,
+    }),
+  ).toEqual("/** Only text */\nconst a = 1;\n");
+});

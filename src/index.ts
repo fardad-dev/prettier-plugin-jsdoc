@@ -86,6 +86,14 @@ const options = {
     default: false,
     description: "Add an space between tag groups",
   },
+  jsdocLinesBetweenDescriptionAndTags: {
+    name: "jsdocLinesBetweenDescriptionAndTags",
+    type: "int",
+    category: "jsdoc",
+    default: 1,
+    description:
+      "How many blank lines will be between the description and the tags",
+  },
   jsdocCapitalizeDescription: {
     name: "jsdocCapitalizeDescription",
     type: "boolean",
@@ -214,6 +222,8 @@ const defaultOptions: JsdocOptions = {
   jsdocCommentLineStrategy: options.jsdocCommentLineStrategy.default,
   jsdocSeparateReturnsFromParam: options.jsdocSeparateReturnsFromParam.default,
   jsdocSeparateTagGroups: options.jsdocSeparateTagGroups.default,
+  jsdocLinesBetweenDescriptionAndTags:
+    options.jsdocLinesBetweenDescriptionAndTags.default,
   jsdocCapitalizeDescription: options.jsdocCapitalizeDescription.default,
   jsdocAddDefaultToDescription: options.jsdocAddDefaultToDescription.default,
   jsdocPreferCodeFences: options.jsdocPreferCodeFences.default,

@@ -16,7 +16,7 @@ import {
   TAGS_VERTICALLY_ALIGN_ABLE,
 } from "./roles.js";
 import { AllOptions } from "./types.js";
-import { formatCode, isDefaultTag } from "./utils.js";
+import { formatCode, isDefaultTag, removeIndentation } from "./utils.js";
 
 const stringify = async (
   { name, description, type, tag }: Spec,
@@ -109,7 +109,7 @@ const stringify = async (
 
     const beginningSpace = useTabs ? "\t" : " ".repeat(tabWidth);
     const formattedExample = await formatCode(
-      description,
+      removeIndentation(description, beginningSpace),
       beginningSpace,
       options,
     );

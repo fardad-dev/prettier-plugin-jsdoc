@@ -549,6 +549,25 @@ async function formatDescription(
               return `\n\n[${ast.label}]: ${ast.url}${formatTitle(ast.title)}`;
             }
 
+            case "html": {
+              // Tags in a line of text are wrapped with the text
+              if (!["root", "listItem", "blockquote"].includes(mdAst.type)) {
+                break;
+              }
+
+              const previous = (mdAst as Root).children[index - 1]?.position;
+              const isNextLine =
+                previous?.end.line === ast.position!.start.line - 1;
+              // Put back the lines which look like a table
+              const html = ast.value
+                .split(`\n\n${TABLE}\n\n`)
+                .reduce((start, end) => start + tables[tableIndex++] + end);
+
+              return `${isNextLine ? "\n" : "\n\n"}${intention}${html
+                .split("\n")
+                .join(`\n${intention}`)}`;
+            }
+
             case "blockquote": {
               if (isAlert(ast, text)) {
                 return `\n\n${text

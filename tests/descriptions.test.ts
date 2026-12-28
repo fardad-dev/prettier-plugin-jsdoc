@@ -1388,6 +1388,82 @@ test("Horizontal rules", async () => {
   expect(await subject(input)).toEqual(input);
 });
 
+test("HTML blocks", async () => {
+  const code = `/**
+ * Defines the inputs.
+ *
+ * <p>Modeled after the native interface, and this line is longer than the print width.
+ *
+ * The corners stay as they are:
+ * <pre>
+ * +---+-----+
+ * | A |  B  |
+ *   |   C   |
+ * +---+-----+
+ *
+ *   One     two
+ * </pre>
+ *
+ * <!-- A comment -->
+ * <ul>
+ *   <li>one</li>
+ *   <li>two</li>
+ * </ul>
+ *
+ * | a   | b   |
+ * | --- | --- |
+ * | 1   | 2   |
+ *
+ * - One
+ *
+ *   <details>
+ *     <summary>More</summary>
+ *   </details>
+ *
+ * - Two
+ *   <div>
+ *     Three
+ *   </div>
+ *
+ * @param {string} name The name
+ *
+ *   <pre>
+ *   | A |  B  |
+ *     | C |
+ *
+ *       D
+ *   </pre>
+ *
+ *   More text
+ * @returns
+ *   <ul>
+ *     <li>one</li>
+ *   </ul>
+ */
+const a = 1;
+`;
+
+  expect(await subject(code)).toEqual(code);
+});
+
+test("HTML tags in a text are wrapped with it", async () => {
+  const result = await subject(`/**
+ * Text with <b>bold
+ * words</b> and<br/>
+ * <a href="http://a.com">a link</a> which is longer than the print width
+ */
+const a = 1;
+`);
+
+  expect(result).toEqual(`/**
+ * Text with <b>bold words</b> and<br/> <a href="http://a.com">a link</a> which
+ * is longer than the print width
+ */
+const a = 1;
+`);
+  expect(await subject(result)).toEqual(result);
+});
+
 test("List item first line stays within printWidth including marker", async () => {
   const input = `interface State {
   /**

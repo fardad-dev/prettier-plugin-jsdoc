@@ -93,6 +93,12 @@ test("default empty object", async () => {
   expect(result).toMatchSnapshot();
 });
 
+test("default empty object of a lowercase tag", async () => {
+  expect(await subject("/** @defaultvalue {} */")).toBe(
+    "/** @defaultValue {} */\n",
+  );
+});
+
 test("empty default tag", async () => {
   const input = `
   /**

@@ -252,7 +252,7 @@ exports[`type imports with no import formatting 1`] = `
  */
 /**
  * @import BDefault, {        B5 } from   './moduleb'
- * @import C from    "modulec"
+ * @import C    from    "modulec"
  */
 "
 `;

@@ -158,6 +158,9 @@ const TAGS_TYPE_NEEDED = [
   YIELDS,
 ];
 
+/** The name of these tags may be on the line after a long type */
+const TAGS_TYPE_AND_NAME = [PARAM, PROPERTY, TEMPLATE, TYPEDEF];
+
 const TAGS_VERTICALLY_ALIGN_ABLE = [
   EXTENDS,
   PARAM,
@@ -242,6 +245,7 @@ export {
   TAGS_GROUP_CONDITION,
   TAGS_ORDER,
   TAGS_SYNONYMS,
+  TAGS_TYPE_AND_NAME,
   TAGS_TYPE_NEEDED,
   TAGS_TYPELESS,
   TAGS_VERTICALLY_ALIGN_ABLE,

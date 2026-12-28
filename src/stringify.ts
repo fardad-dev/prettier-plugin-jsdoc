@@ -83,13 +83,12 @@ const stringify = async (
       if (type === "[]") return "[ ]";
       if (type === "{}") return jsdocBracketSpacing ? "{ }" : "{}";
 
-      const isAnObject = (value: string): boolean =>
-        /^{.*[A-z0-9_]+ ?:.*}$/.test(value);
-      const fixObjectCommas = (objWithBrokenCommas: string): string =>
-        objWithBrokenCommas.replace(/; ([A-z0-9_])/g, ", $1");
-
-      if (isAnObject(type)) {
-        return fixObjectCommas(type);
+      // The value is formatted as a type, which has `;` between its members
+      if (/^[[{][^]*:/.test(type)) {
+        return type.replace(
+          /(["'`])(?:\\.|(?!\1)[^\\])*\1|;(?=\s)/g,
+          (match) => (match === ";" ? "," : match),
+        );
       }
 
       return type;

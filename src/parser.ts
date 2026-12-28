@@ -645,25 +645,32 @@ function mergeDecoratorsIntoExamples(parsed: Block): void {
     const previous = tags[tags.length - 1];
 
     if (previous && isExample(previous) && isDecorator(tag, previous)) {
-      const code = tag.source.map(({ tokens }) =>
-        [
-          tokens.delimiter ? tokens.postDelimiter.slice(1) : tokens.start,
-          tokens.tag,
-          tokens.postTag,
-          tokens.type,
-          tokens.postType,
-          tokens.name,
-          tokens.postName,
-          tokens.description,
-        ].join(""),
-      );
-      previous.description += `\n${code.join("\n")}`;
+      previous.description += `\n${getSourceText(tag.source)}`;
     } else {
       tags.push(tag);
     }
 
     return tags;
   }, []);
+}
+
+/** The text of a tag as it is written, without the stars and the closing line. */
+function getSourceText(source: Spec["source"]): string {
+  return source
+    .filter(({ tokens }) => tokens.tag || tokens.description || !tokens.end)
+    .map(({ tokens }) =>
+      [
+        tokens.delimiter ? tokens.postDelimiter.slice(1) : tokens.start,
+        tokens.tag,
+        tokens.postTag,
+        tokens.type,
+        tokens.postType,
+        tokens.name,
+        tokens.postName,
+        tokens.description,
+      ].join(""),
+    )
+    .join("\n");
 }
 
 function isExample({ tag }: Spec): boolean {
@@ -934,20 +941,14 @@ function assignOptionalAndDefaultToName({
   ...rest
 }: Spec): Spec {
   if (isDefaultTag(tag)) {
-    const usefulSourceLine =
-      source.find((x) => x.source.includes(`@${tag}`))?.source || "";
+    const text = getSourceText(source).replace(/^\s*@\w+[ \t]*/, "");
 
-    const tagMatch = usefulSourceLine.match(
-      /@default(Value)? (\[.*]|{.*}|\(.*\)|'.*'|".*"|`.*`| \w+)( ((?!\*\/).+))?/,
+    // Only a value on one line is formatted, the rest stays as it is written
+    const match = text.match(
+      /^(\[.*]|{.*}|(["'`])(?:\\.|(?!\2)[^\\\n])*\2(?![^]*\2))(\s[^]*)?$/,
     );
-    const tagValue = tagMatch?.[2] || "";
-    const tagDescription = tagMatch?.[4] || "";
-
-    if (tagMatch) {
-      type = tagValue;
-      name = "";
-      description = tagDescription;
-    }
+    type = match?.[1] ?? "";
+    description = match ? (match[3] ?? "").trimEnd() : text;
   } else if (optional) {
     if (name) {
       // Figure out if tag type have default value

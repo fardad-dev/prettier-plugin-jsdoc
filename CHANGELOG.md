@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.11.1](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.11.0...v1.11.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* keep HTML blocks in descriptions ([#315](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/315)) ([6a71b7e](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/6a71b7e783e73a4681e9da1a73b3c8f5bb627f20))
+* keep the info and the length of code fences ([#316](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/316)) ([1af4a2f](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/1af4a2ff43b87a451bc9206fbe176d5608536f42))
+* keep the whole value and note of a default tag ([#313](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/313)) ([ebd9505](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/ebd9505276704ecd6821553b5cfacc24bed090eb))
+
 ## [1.11.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.10.0...v1.11.0) (2026-12-28)
 
 

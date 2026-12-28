@@ -937,6 +937,71 @@ test("Jsx tsx css ", async () => {
   expect(result1).toMatchSnapshot();
 });
 
+test("Should keep the info and the length of code fences", async () => {
+  const code = `/**
+ * \`\`\`ts twoslash title="a.ts" {1,3}
+ * const a = 1;
+ * \`\`\`
+ *
+ * \`\`\`md title="A table"
+ * | a | b |
+ * \`\`\`
+ *
+ * \`\`\`\`md
+ * \`\`\`js
+ * foo(...
+ * \`\`\`
+ * | a | b |
+ * \`\`\`\`
+ *
+ * ~~~ts title="\`a\`"
+ * const a = "\`\`\`";
+ * const b = "\`\`\`";
+ * ~~~
+ *
+ * - One
+ *
+ *   \`\`\`ts twoslash
+ *   const a = 1;
+ *   \`\`\`
+ *
+ * @returns Text
+ *
+ *   \`\`\`ts twoslash
+ *   const a = 1;
+ *   \`\`\`
+ */
+const a = 1;
+`;
+
+  expect(await subject(code)).toEqual(code);
+
+  // Backticks are used if the info allows it
+  expect(
+    await subject(`/**
+ * ~~~~md
+ * | a | b |
+ * ~~~~
+ *
+ * ~~~js   no_run
+ * const a = "~~~";
+ * ~~~
+ */
+const a = 1;
+`),
+  ).toEqual(`/**
+ * \`\`\`md
+ * | a | b |
+ * \`\`\`
+ *
+ * \`\`\`js no_run
+ * const a = "~~~";
+ * \`\`\`
+ */
+const a = 1;
+`);
+});
+
 test("Not Capitalizing", async () => {
   const comment = `/**
 

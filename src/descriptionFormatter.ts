@@ -181,7 +181,7 @@ async function formatDescription(
   text = text.replace(/^(\d+)[-][\s|]+/g, "$1. "); // Start
   text = text.replace(/\n+(\s*\d+)[-][\s]+/g, "\n$1. ");
 
-  const fencedCodeBlocks = text.matchAll(/```\S*?\n[\s\S]+?```/gm);
+  const fencedCodeBlocks = text.matchAll(/(`{3,}|~{3,})[^`\n]*\n[\s\S]+?\1/gm);
   const indentedCodeBlocks = text.matchAll(
     /^\r?\n^(?:(?:(?:[ ]{4}|\t).*(?:\r?\n|$))+)/gm,
   );
@@ -270,11 +270,12 @@ async function formatDescription(
       }
       const addFence = options.jsdocPreferCodeFences || !!mdAst.lang;
       result = addFence ? result : result.trimEnd();
-      return result
-        ? addFence
-          ? `\n\n${_intention}\`\`\`${mdAst.lang || ""}${result}\`\`\``
-          : `\n${result}`
-        : "";
+      if (!result) return "";
+      if (!addFence) return `\n${result}`;
+
+      const info = [mdAst.lang, mdAst.meta].filter(Boolean).join(" ");
+      const fence = getFence(result, info);
+      return `\n\n${_intention}${fence}${info}${result}${fence}`;
     }
 
     if ((mdAst as Text).value === TABLE) {
@@ -575,6 +576,15 @@ async function formatDescription(
   result = result.replace(/^([!]+\?)/g, "");
 
   return result;
+}
+
+/** The fence has to be longer than the ones in the code. */
+function getFence(code: string, info: string): string {
+  // The info after a fence of backticks can't contain backticks
+  const [char, fences] = info.includes("`") ? ["~", /~+/g] : ["`", /`+/g];
+  const lengths = code.match(fences)?.map((fence) => fence.length) ?? [];
+
+  return char.repeat(Math.max(2, ...lengths) + 1);
 }
 
 function isAlert(quote: Blockquote, text: string): boolean {

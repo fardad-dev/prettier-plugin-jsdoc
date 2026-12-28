@@ -32,3 +32,23 @@ test("convert array to modern type", async () => {
 
   expect(result).toMatchSnapshot();
 });
+
+test("keep a type named Array in a namespace", async () => {
+  const result = await subject(`/**
+ * @param {Y.Array<string>} a
+ * @param {Schema.Array<Array<number>>} b
+ * @param {Array<Y.Array<any>>} c
+ * @param {...Array<number>} d
+ */
+function a() {}
+`);
+
+  expect(result).toEqual(`/**
+ * @param {Y.Array<string>} a
+ * @param {Schema.Array<number[]>} b
+ * @param {Y.Array<any>[]} c
+ * @param {...number[]} d
+ */
+function a() {}
+`);
+});

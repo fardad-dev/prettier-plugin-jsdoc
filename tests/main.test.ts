@@ -1093,6 +1093,113 @@ export function get() {}
 `);
 });
 
+test("keeps an equals sign and the text after it", async () => {
+  const result = `/**
+ * @typedef {number} Kind
+ * @property {number} NORMAL=0 A normal number
+ * @property {number} STRING=1
+ */
+/**
+ * @example
+ *   q = OpenTelemetry;
+ *
+ * @fires update=done
+ * @param {number} limit=10 The limit
+ * @returns A=b when it works
+ * @see key=value for the format
+ */
+`;
+
+  expect(
+    await subject(result.replace("@example\n *   q = ", "@example q=")),
+  ).toBe(result);
+  expect(await subject(result)).toBe(result);
+});
+
+test("keeps the quotes around the first word", async () => {
+  const result = `/**
+ * @deprecated "org_id" is now "org"
+ * @example
+ *   "00112233-4455-6677-8899-aabbccddeeff";
+ *
+ * @param {string} "content type" The type
+ * @returns {string} "smart" or "simple"
+ * @see "Naming" in the guide
+ */
+`;
+
+  expect(await subject(result.replace("@example\n *   ", "@example "))).toBe(
+    result,
+  );
+  expect(await subject(result)).toBe(result);
+});
+
+test("keeps text that can't be read as a type or a name", async () => {
+  const result = `/**
+ * @example
+ *   [1, 2];
+ *
+ * @param {string} [unit=] The unit
+ * @param {string} empty= The text
+ * @param {string} [open The text
+ * @param {string the text
+ * @returns [start, end
+ */
+`;
+
+  expect(await subject(result.replace("\n *   [1, 2]", " [1,\n * 2]"))).toBe(
+    result,
+  );
+  expect(await subject(result)).toBe(result);
+});
+
+test("adds the missing space between a tag and its type", async () => {
+  expect(await subject(`/** @type{import("a/b").C}*/`)).toBe(
+    `/** @type {import("a/b").C} */\n`,
+  );
+});
+
+test("reads a type or a name on the next line only where it belongs", async () => {
+  const result = await subject(`
+/**
+ * @param {{
+ *   a: string,
+ *   b: number,
+ * }}
+ * options the options
+ * @enum {string}
+ * The names of the colors
+ * @see {@link Color}
+ *
+ * Note: only for printing
+ * @usageNotes
+ *
+ * {@example colors.ts}
+ *
+ * ### With a theme
+ */
+`);
+
+  expect(result).toBe(`/**
+ * @param {{
+ *   a: string;
+ *   b: number;
+ * }} options The options
+ * @enum {string}
+ * The names of the colors
+ * @usageNotes
+ *
+ * {@example colors.ts}
+ *
+ * ### With a theme
+ * @see {@link Color}
+ *
+ * Note: only for printing
+ */
+`);
+  expect(await subject(result)).toBe(result);
+});
+
 test("wraps JSDoc for printed indentation, not input indentation", async () => {
   const comment =
     "This is a really long jsdoc comment that goes way beyond the eighty character limit and should get wrapped by the plugin";

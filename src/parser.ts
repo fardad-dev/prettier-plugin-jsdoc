@@ -8,7 +8,7 @@ import {
   findPluginByParser,
   isDefaultTag,
 } from "./utils.js";
-import { DESCRIPTION, PARAM, RETURNS, EXAMPLE, IMPORT, SEE } from "./tags.js";
+import { DESCRIPTION, PARAM, RETURNS, EXAMPLE, IMPORT } from "./tags.js";
 import {
   TAGS_DESCRIPTION_NEEDED,
   TAGS_GROUP_HEAD,
@@ -16,6 +16,8 @@ import {
   TAGS_NAMELESS,
   TAGS_ORDER,
   TAGS_SYNONYMS,
+  TAGS_TYPE_AND_NAME,
+  TAGS_TYPE_NEEDED,
   TAGS_TYPELESS,
   TAGS_VERTICALLY_ALIGN_ABLE,
 } from "./roles.js";
@@ -85,7 +87,9 @@ export const getParser = (
         // Create the full comment string with line ends normalized to \n
         // This means that all following code can assume \n and should only use
         // \n.
-        const commentString = `/*${comment.value.replace(/\r\n?/g, "\n")}*/`;
+        const commentString = addMissingSpaceBeforeType(
+          `/*${comment.value.replace(/\r\n?/g, "\n")}*/`,
+        );
 
         /**
          * Check if this comment block is a JSDoc. Based on:
@@ -97,23 +101,7 @@ export const getParser = (
           spacing: "preserve",
           tokenizers: [
             tagTokenizer(),
-            (spec) => {
-              if (isDefaultTag(spec.tag)) {
-                return spec;
-              }
-
-              return typeTokenizer("preserve")(spec);
-            },
-            (spec) => {
-              // A query string is part of the URL, not a parameter default.
-              if (
-                spec.tag.toLowerCase() === SEE &&
-                /^https?:\/\/\S*=/i.test(spec.source[0].tokens.description)
-              ) {
-                return spec;
-              }
-              return nameTokenizer()(spec);
-            },
+            typeAndNameTokenizer,
             descriptionTokenizer("preserve"),
           ],
         })[0];
@@ -629,13 +617,76 @@ function getAstIndentationLevel(ast: unknown, offset: number): number {
   return level;
 }
 const TAGS_ORDER_ENTRIES = Object.entries(TAGS_ORDER);
+
+/** Adjust the casing of a tag title and resolve synonyms. */
+function normalizeTagTitle(tag: string): string {
+  tag = tag.trim();
+  const lower = tag.toLowerCase();
+  const tagIndex = TAGS_ORDER_ENTRIES.findIndex(
+    ([key]) => key.toLowerCase() === lower,
+  );
+  if (tagIndex >= 0) {
+    return TAGS_ORDER_ENTRIES[tagIndex][0];
+  }
+  return lower in TAGS_SYNONYMS
+    ? TAGS_SYNONYMS[lower as keyof typeof TAGS_SYNONYMS]
+    : tag;
+}
+
+/** `comment-parser` doesn't see a tag in `@type{import("a/b")}`. */
+function addMissingSpaceBeforeType(comment: string): string {
+  return comment.replace(
+    /^([ \t]*(?:(?:\/\*)?\*[ \t]*)?@[^\s{}/]+)(?={\S*}(?:\s|\*\/))/gm,
+    "$1 ",
+  );
+}
+
 /**
- * This will adjust the casing of tag titles, resolve synonyms, fix
- * incorrectly parsed tags, correct incorrectly assigned names and types, and
- * trim spaces.
- *
- * @param parsed
+ * Split the type and the name from the text of a tag. Everything which is not a
+ * type or a name stays in the description as it is written.
  */
+function typeAndNameTokenizer(spec: Spec): Spec {
+  const tag = normalizeTagTitle(spec.tag);
+
+  // Only the type of these tags may be on the next line
+  if (
+    !TAGS_TYPE_NEEDED.includes(tag) &&
+    !spec.source[0].tokens.description.trim()
+  ) {
+    return spec;
+  }
+
+  if (!TAGS_TYPELESS.includes(tag) && !isDefaultTag(tag)) {
+    spec = typeTokenizer("preserve")(spec);
+  }
+
+  if (!TAGS_NAMELESS.includes(tag) && !spec.problems.length) {
+    const { type } = spec;
+    // If there is a type, `comment-parser` also looks for the name on the next
+    // lines, but most tags have their description there
+    if (!TAGS_TYPE_AND_NAME.includes(tag)) spec.type = "";
+    spec = nameTokenizer()(spec);
+    spec.type = type;
+
+    if (spec.problems.length) {
+      // `[name=]` is not valid, but it's still the name
+      const { tokens } = spec.source.find((line) =>
+        line.tokens.description.trim(),
+      )!;
+      const match = /^((?:\[.*?\]|[^\s[])\S*)(\s*)(.*)/.exec(
+        tokens.description,
+      );
+      if (match) {
+        [, tokens.name, tokens.postName, tokens.description] = match;
+        spec.name = tokens.name;
+      }
+    }
+  }
+
+  // Without this, `comment-parser` drops all the text if it can't read a part
+  return { ...spec, problems: [] };
+}
+
 /**
  * `comment-parser` starts a new tag at every line which begins with `@`. Add the
  * decorators of an example back to the example they were cut from.
@@ -690,6 +741,13 @@ function isDecorator({ tag, source }: Spec, example: Spec): boolean {
         tokens.start.length > exampleTokens.start.length;
 }
 
+/**
+ * This will adjust the casing of tag titles, resolve synonyms, fix
+ * incorrectly parsed tags, correct incorrectly assigned names and types, and
+ * trim spaces.
+ *
+ * @param parsed
+ */
 function normalizeTags(parsed: Block): void {
   parsed.tags = parsed.tags.map(
     ({
@@ -708,42 +766,9 @@ function normalizeTags(parsed: Block): void {
       description = description || "";
       _default = _default?.trim();
 
-      /** When the space between tag and type is missing */
-      const tagSticksToType = tag.indexOf("{");
-      if (tagSticksToType !== -1 && tag[tag.length - 1] === "}") {
-        type = tag.slice(tagSticksToType + 1, -1) + " " + type;
-        tag = tag.slice(0, tagSticksToType);
-      }
-
-      tag = tag.trim();
-      const lower = tag.toLowerCase();
-      const tagIndex = TAGS_ORDER_ENTRIES.findIndex(
-        ([key]) => key.toLowerCase() === lower,
-      );
-      if (tagIndex >= 0) {
-        tag = TAGS_ORDER_ENTRIES[tagIndex][0];
-      } else if (lower in TAGS_SYNONYMS) {
-        // resolve synonyms
-        tag = TAGS_SYNONYMS[lower as keyof typeof TAGS_SYNONYMS];
-      }
-
+      tag = normalizeTagTitle(tag);
       type = type.trim();
       name = name.trim();
-
-      if (name && TAGS_NAMELESS.includes(tag)) {
-        // A leading `[x]` is read as an optional name, but these tags have no name
-        const text =
-          (optional && source.find(({ tokens }) => tokens.name)?.tokens.name) ||
-          name;
-        description = `${text} ${description}`;
-        name = "";
-        optional = false;
-        _default = undefined;
-      }
-      if (type && TAGS_TYPELESS.includes(tag)) {
-        description = `{${type}} ${description}`;
-        type = "";
-      }
 
       return {
         tag,
@@ -959,6 +984,9 @@ function assignOptionalAndDefaultToName({
     } else {
       type = `${type} | undefined`;
     }
+  } else if (name) {
+    // `X=1` and `"X"` are kept as they are written
+    name = source.find(({ tokens }) => tokens.name)?.tokens.name || name;
   }
 
   return {

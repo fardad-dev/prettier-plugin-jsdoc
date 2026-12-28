@@ -5,7 +5,7 @@
     "module": "es2020",
     "target": "es2020",
     "moduleResolution": "node",
-    "removeComments": true,
+    "removeComments": false,
     "sourceMap": true,
     "strict": true,
     "outDir": "./dist",

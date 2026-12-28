@@ -152,7 +152,8 @@ const options = {
     type: "string",
     category: "jsdoc",
     default: undefined,
-    description: "How many spaces will be used to separate tag elements.",
+    description:
+      "Weights of tags as a JSON string, tags with a lower weight come first",
   },
   jsdocMergeImports: {
     name: "jsdocMergeImports",
@@ -396,6 +397,21 @@ function mergeParsers(originalParser: prettier.Parser, parserName: string) {
 
 const name = "prettier-plugin-jsdoc";
 export { name, options, parsers, defaultOptions };
+
+/**
+ * The options of this plugin in the config of Prettier.
+ *
+ * @example
+ *   import type { Config } from "prettier";
+ *   import type { Options } from "prettier-plugin-jsdoc";
+ *
+ *   const config: Config & Options = {
+ *     plugins: ["prettier-plugin-jsdoc"],
+ *     jsdocPreferCodeFences: true,
+ *   };
+ *
+ *   export default config;
+ */
 export type Options = Partial<JsdocOptions>;
 
 function normalizeOptions(options: prettier.ParserOptions & JsdocOptions) {

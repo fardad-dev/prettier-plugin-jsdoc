@@ -1,7 +1,7 @@
 import { format, BuiltInParserName } from "prettier";
 import { DESCRIPTION, EXAMPLE, TODO } from "./tags.js";
 import { AllOptions } from "./types.js";
-import { capitalizer, formatCode } from "./utils.js";
+import { capitalizer, formatCode, removeIndentation } from "./utils.js";
 import { Blockquote, Root, Content, LinkReference, Text, List } from "mdast";
 import { TAGS_PEV_FORMATE_DESCRIPTION } from "./roles.js";
 import { Extension, Handle, fromMarkdown } from "mdast-util-from-markdown";
@@ -170,6 +170,16 @@ async function formatDescription(
   const { printWidth } = options;
   const { tagStringLength = 0, beginningSpace } = formatOptions;
 
+  if (
+    options.jsdocCapitalizeDescription &&
+    !TAGS_PEV_FORMATE_DESCRIPTION.includes(tag)
+  ) {
+    text = capitalizer(text);
+  }
+
+  // Tables, lists and code are only found without the indentation of the tag
+  text = removeIndentation(text, beginningSpace);
+
   /**
    * change list with dash to dot for example:
    * 1- a thing
@@ -208,23 +218,11 @@ async function formatDescription(
     },
   );
 
-  if (
-    options.jsdocCapitalizeDescription &&
-    !TAGS_PEV_FORMATE_DESCRIPTION.includes(tag)
-  ) {
-    text = capitalizer(text);
-  }
-
   text = `${tagStringLength ? `${"!".repeat(tagStringLength - 1)}?` : ""}${
     text.startsWith("```") ? "\n" : ""
   }${text}`;
 
   let tableIndex = 0;
-
-  text = text.replace(
-    new RegExp("\\n" + `[\u0020]{${beginningSpace.length}}`, "g"),
-    "\n",
-  );
 
   const rootAst = fromMarkdown(text, { mdastExtensions: [keepEscapes] });
 
@@ -545,7 +543,7 @@ async function formatDescription(
               }]`;
             }
             case "definition": {
-              return `\n\n[${ast.label}]: ${ast.url}${formatTitle(ast.title)}`;
+              return `\n\n${intention}[${ast.label}]: ${ast.url}${formatTitle(ast.title)}`;
             }
 
             case "blockquote": {

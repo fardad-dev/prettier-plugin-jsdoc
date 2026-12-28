@@ -1561,3 +1561,119 @@ const a = 1;
     }),
   ).toEqual("/** Only text */\nconst a = 1;\n");
 });
+
+test("Tables in tag descriptions", async () => {
+  const table = `/**
+ * @param {Object} duration The object
+ *
+ *   | Key   | Description     |
+ *   | ----- | --------------- |
+ *   | years | Amount of years |
+ *
+ *   All values are optional
+ * @returns {Date} The date
+ */
+const a = 1;
+`;
+  const result = await subject(`/**
+ * @param {Object} duration The object
+ *
+ * | Key | Description |
+ * | --- | --- |
+ * | years | Amount of years |
+ *
+ * All values are optional
+ * @returns {Date} The date
+ */
+const a = 1;
+`);
+
+  expect(result).toEqual(table);
+  expect(await subject(table)).toEqual(table);
+});
+
+test("Should keep the indentation of tag descriptions which are not indented", async () => {
+  const result = await subject(`/**
+ * @param {string} name The name
+ *
+ * - one
+ *   - two
+ *     - three
+ *
+ * 1. first
+ *
+ *    more text
+ * 2. second
+ *
+ * \`\`\`yaml
+ * a:
+ *   b: 1
+ * \`\`\`
+ *
+ *     if (a) {
+ *       b(...
+ *     }
+ */
+const a = 1;
+`);
+
+  expect(result).toEqual(`/**
+ * @param {string} name The name
+ *
+ *   - One
+ *     - Two
+ *       - Three
+ *
+ *   1. First
+ *
+ *      More text
+ *   2. Second
+ *
+ *   \`\`\`yaml
+ *   a:
+ *     b: 1
+ *   \`\`\`
+ *
+ *       if (a) {
+ *         b(...
+ *       }
+ */
+const a = 1;
+`);
+  expect(await subject(result)).toEqual(result);
+});
+
+test("Should keep the indentation of code which can't be formatted", async () => {
+  const code = `/**
+ * - One
+ *
+ *   \`\`\`py
+ *   def one():
+ *     return 1
+ *   \`\`\`
+ *
+ * - Two
+ *
+ * Text
+ *
+ * @param {string} name The name
+ *
+ *   \`\`\`py
+ *   def two():
+ *     return 2
+ *   \`\`\`
+ *
+ *   More text
+ * @returns The [result][1]
+ *
+ *   [1]: http://a.com
+ *
+ *   | a   |
+ *   | --- |
+ *   | 1   |
+ */
+const a = 1;
+`;
+
+  expect(await subject(code)).toEqual(code);
+});

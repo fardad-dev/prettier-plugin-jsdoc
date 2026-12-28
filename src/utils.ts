@@ -226,6 +226,24 @@ function findTokenIndex(tokens: Token[], token: Token): number {
   });
 }
 
+/**
+ * Remove the indentation which a tag is printed with. If a line doesn't have
+ * it, the text isn't formatted yet, and its indentation has a meaning, like in
+ * a nested list or in code.
+ */
+function removeIndentation(text: string, indentation: string): string {
+  const [firstLine, ...lines] = text.split("\n");
+
+  if (lines.some((line) => line.trim() && !line.startsWith(indentation))) {
+    return text;
+  }
+
+  return [
+    firstLine,
+    ...lines.map((line) => line.slice(indentation.length)),
+  ].join("\n");
+}
+
 async function formatCode(
   result: string,
   beginningSpace: string,
@@ -234,18 +252,6 @@ async function formatCode(
   const { printWidth, jsdocKeepUnParseAbleExampleIndent } = options;
   // The code isn't the file, `file.d.ts` would only allow declarations in it
   options = { ...options, filepath: undefined as any };
-
-  if (
-    result
-      .split("\n")
-      .slice(1)
-      .every((v) => !v.trim() || v.startsWith(beginningSpace))
-  ) {
-    result = result.replace(
-      new RegExp(`\n${beginningSpace.replace(/[\t]/g, "[\\t]")}`, "g"),
-      "\n",
-    );
-  }
 
   try {
     let formattedExample = "";
@@ -275,7 +281,7 @@ async function formatCode(
             jsdocKeepUnParseAbleExampleIndent ? l : l.trim()
           }`,
       )
-      .join("\n")}\n`;
+      .join("\n")}\n${beginningSpace}`;
 
     result = result.replace(/^\n[\s]+\n/g, "\n");
   }
@@ -400,6 +406,7 @@ export {
   detectEndOfLine,
   findTokenIndex,
   formatCode,
+  removeIndentation,
   findPluginByParser,
   findPluginEntryByParser,
   isDefaultTag,

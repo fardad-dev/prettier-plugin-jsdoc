@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.11.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.10.0...v1.11.0) (2026-12-28)
+
+
+### Features
+
+* describe every option in the Options type ([#309](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/309)) ([ea3d4e7](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/ea3d4e76bb028ae8dd276e7c87c066a060f957d0)), closes [#211](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/211)
+* split long import tags when jsdocNamedImportLineSplitting is off ([#308](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/308)) ([5e5369f](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/5e5369fbecaa439ae011987b3f371a5bd059760f)), closes [#267](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/267)
+
+
+### Bug Fixes
+
+* keep default value notes outside JSDoc code blocks ([#311](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/311)) ([ae49635](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/ae49635b24720207b50a4a64584cf5c6441b830c))
+* write long comments with stars when jsdocCommentLineStrategy is keep ([#310](https://github.com/fardad-dev/prettier-plugin-jsdoc/issues/310)) ([e71506e](https://github.com/fardad-dev/prettier-plugin-jsdoc/commit/e71506e1ef53dceee006bd59d722955a16042ddf))
+
 ## [1.10.0](https://github.com/fardad-dev/prettier-plugin-jsdoc/compare/v1.9.4...v1.10.0) (2026-12-27)
 
 

@@ -1702,3 +1702,37 @@ const a = 1;
     }),
   ).toEqual("/** Only text */\nconst a = 1;\n");
 });
+
+test("Should keep backticks inside inline code", async () => {
+  const code = [
+    "/** Use `` `foo` `` for code. */",
+    "/** Use ``` ``bar`` ``` or ``a ` b`` for code. */",
+    "/** Literal `` ` `` backtick. */",
+    "/** Mixed ```a``b``` delimiter. */",
+    "/** @param {string} delim Delimiter such as `` ` ``. */",
+    "const a = 1;",
+    "",
+  ].join("\n");
+
+  const result = await subject(code);
+
+  expect(result).toEqual(code);
+  expect(await subject(result)).toEqual(result);
+
+  // In balance mode, singleLine does not collapse spaces inside inline code,
+  // so CommonMark space padding must also be preserved across passes.
+  const padded = [
+    "/**",
+    " * Line one",
+    " * Padded `  foo  ` here.",
+    " */",
+    "const a = 1;",
+    "",
+  ].join("\n");
+  const balanced = await subject(padded, { jsdocLineWrappingStyle: "balance" });
+
+  expect(balanced).toEqual(padded);
+  expect(
+    await subject(balanced, { jsdocLineWrappingStyle: "balance" }),
+  ).toEqual(balanced);
+});

@@ -234,7 +234,7 @@ async function formatDescription(
     parent: Content | Root | null,
   ) {
     if (mdAst.type === "inlineCode") {
-      return `\`${mdAst.value}\``;
+      return formatInlineCode(mdAst.value);
     }
 
     if (mdAst.type === "code") {
@@ -595,6 +595,20 @@ async function formatDescription(
   result = result.replace(/^([!]+\?)/g, "");
 
   return result;
+}
+
+/** Choose a backtick delimiter and padding that keep inline code intact. */
+function formatInlineCode(value: string): string {
+  const lengths = value.match(/`+/g)?.map((run) => run.length) ?? [];
+  const ticks = "`".repeat(Math.max(0, ...lengths) + 1);
+  const pad =
+    value.startsWith("`") ||
+    value.endsWith("`") ||
+    (value.startsWith(" ") && value.endsWith(" ") && value.trim().length > 0)
+      ? " "
+      : "";
+
+  return `${ticks}${pad}${value}${pad}${ticks}`;
 }
 
 /** The fence has to be longer than the ones in the code. */

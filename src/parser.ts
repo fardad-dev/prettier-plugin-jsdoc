@@ -889,7 +889,9 @@ function addDefaultValueToDescription(tag: Spec): Spec {
     let { description } = tag;
 
     // A long default may wrap onto several lines, but not past a blank line.
-    const oldNote = /(?:\s*Default\s+is\s+`(?:[^`\n]|\n(?![ \t]*\n))*`\.?)+/g;
+    // "Default is `4` on Windows" is part of a sentence, not a note.
+    const oldNote =
+      /(?:\s*Default\s+is\s+`(?:[^`\n]|\n(?![ \t]*\n))*`(?:\.|(?![ \t]*\n?[ \t]*[\p{Ll}`(,;:])))+/gu;
 
     // Untagged fences can become indented code (two spaces for the tag,
     // four for the code). Only remove notes from the prose around examples.

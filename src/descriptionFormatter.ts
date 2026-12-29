@@ -170,22 +170,22 @@ async function formatDescription(
   const { printWidth } = options;
   const { tagStringLength = 0, beginningSpace } = formatOptions;
 
-  /**
-   * change list with dash to dot for example:
-   * 1- a thing
-   *
-   * to
-   *
-   * 1. a thing
-   */
-  text = text.replace(/^(\d+)[-][\s|]+/g, "$1. "); // Start
-  text = text.replace(/\n+(\s*\d+)[-][\s]+/g, "\n$1. ");
-
   const fencedCodeBlocks = text.matchAll(/(`{3,}|~{3,})[^`\n]*\n[\s\S]+?\1/gm);
   const indentedCodeBlocks = text.matchAll(
     /^\r?\n^(?:(?:(?:[ ]{4}|\t).*(?:\r?\n|$))+)/gm,
   );
   const allCodeBlocks = [...fencedCodeBlocks, ...indentedCodeBlocks];
+  // Normalize "1- item" outside code, keeping offsets intact for table detection.
+  text = text.replace(/^([ \t]*\d+)-(?=[ \t])/gm, (match, number, offset) => {
+    const inCode = allCodeBlocks.some(
+      (block) =>
+        block.index !== undefined &&
+        block.index <= offset &&
+        offset < block.index + block[0].length,
+    );
+    return inCode ? match : `${number}.`;
+  });
+
   const tables: string[] = [];
   text = text.replace(
     /((\n|^)\|[\s\S]*?)((\n[^|])|$)/g,

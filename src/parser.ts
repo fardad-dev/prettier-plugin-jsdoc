@@ -62,6 +62,9 @@ export const getParser = (
     const eol =
       options.endOfLine === "auto" ? detectEndOfLine(text) : options.endOfLine;
     options = { ...options, endOfLine: "lf" };
+    const tsdocTypeScript =
+      options.tsdoc &&
+      ["typescript", "babel-ts", "oxc-ts"].includes(parserName);
 
     // Ensure comments array exists (some plugins might not provide it)
     if (!ast.comments) {
@@ -186,7 +189,12 @@ export const getParser = (
           tags
             .map(assignOptionalAndDefaultToName)
             .map(async ({ type, ...rest }) => {
-              if (type) {
+              if (
+                tsdocTypeScript &&
+                (rest.tag === PARAM || rest.tag === RETURNS)
+              ) {
+                type = "";
+              } else if (type) {
                 type = await formatType(type, {
                   ...options,
                   printWidth: commentContentPrintWidth,
@@ -254,6 +262,7 @@ export const getParser = (
             maxTagTitleLength,
             maxTagTypeLength,
             maxTagNameLength,
+            tsdocTypeScript,
           );
           comment.value += formattedTag;
         }

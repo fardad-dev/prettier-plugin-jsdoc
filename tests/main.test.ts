@@ -1162,3 +1162,89 @@ function foo() {}
 
   expect(await subject(code)).toBe(code);
 });
+
+test.each([false, true])(
+  "formats TSDoc parameter and return tags with vertical alignment %s",
+  async (jsdocVerticalAlignment) => {
+    const input = [
+      "/**",
+      " * @param {string} userId The identifier",
+      " * @param {string} role - The role",
+      " * @param {string} scope",
+      " * @param {string} fallback -",
+      " * @returns {boolean} True if authorized",
+      " * @throws {Error} Access denied",
+      " */",
+      "function allowed(userId: string, role: string, scope: string, fallback: string) {}",
+    ].join("\n");
+    const options = {
+      parser: "typescript",
+      tsdoc: true,
+      jsdocVerticalAlignment,
+    };
+    const formatted = await subject(input, options);
+    const tags = formatted
+      .split("\n")
+      .map((line) => line.trim().replace(/\s+/g, " "))
+      .filter((line) => line.startsWith("* @"));
+
+    expect(tags).toEqual([
+      "* @param userId - The identifier",
+      "* @param role - The role",
+      "* @param scope",
+      "* @param fallback",
+      "* @returns True if authorized",
+      "* @throws {Error} Access denied",
+    ]);
+    expect(await subject(formatted, options)).toBe(formatted);
+  },
+);
+
+test.each([
+  { parser: "typescript", tsdoc: false },
+  { parser: "babel", tsdoc: true },
+  { parser: "flow", tsdoc: true },
+])(
+  "TSDoc parameter and return inputs keep JSDoc types with $parser and tsdoc $tsdoc",
+  async ({ parser, tsdoc }) => {
+    const input = [
+      "/**",
+      " * @param {string} userId The identifier",
+      " * @returns {boolean} True if authorized",
+      " */",
+      "function allowed(userId) {}",
+    ].join("\n");
+    const formatted = await subject(input, {
+      parser,
+      tsdoc,
+      jsdocVerticalAlignment: false,
+    });
+
+    expect(formatted).toContain("@param {string} userId The identifier");
+    expect(formatted).toContain("@returns {boolean} True if authorized");
+  },
+);
+
+test.each([false, true])(
+  "TSDoc parameter and return formatting preserves Markdown lists with an existing separator: %s",
+  async (hasSeparator) => {
+    const input = [
+      "/**",
+      " * @param {string} role" + (hasSeparator ? " -" : ""),
+      " * - First member",
+      " * - Second member",
+      " */",
+      "function allowed(role: string) {}",
+    ].join("\n");
+    const options = {
+      parser: "typescript",
+      tsdoc: true,
+      jsdocVerticalAlignment: false,
+    };
+    const formatted = await subject(input, options);
+    expect(formatted).toMatch(
+      /\* @param role -\n[ \t]*\* +[-] First member\n[ \t]*\* +[-] Second member/,
+    );
+    expect(await subject(formatted, options)).toBe(formatted);
+  },
+);

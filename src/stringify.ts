@@ -6,6 +6,7 @@ import {
 import {
   DESCRIPTION,
   EXAMPLE,
+  PARAM,
   PRIVATE_REMARKS,
   REMARKS,
   SPACE_TAG_DATA,
@@ -19,13 +20,14 @@ import { AllOptions } from "./types.js";
 import { formatCode, isDefaultTag } from "./utils.js";
 
 const stringify = async (
-  { name, description, type, tag }: Spec,
+  { name, description, type, tag, source }: Spec,
   tagIndex: number,
   finalTagsArray: Spec[],
   options: AllOptions,
   maxTagTitleLength: number,
   maxTagTypeNameLength: number,
   maxTagNameLength: number,
+  tsdocTypeScript: boolean,
 ): Promise<string> => {
   let tagString = "\n";
 
@@ -46,6 +48,20 @@ const stringify = async (
     jsdocBracketSpacing,
   } = options;
   const gap = " ".repeat(jsdocSpaces);
+  const tsdocParam = tsdocTypeScript && tag === PARAM && name !== "";
+  let tsdocBlock = false;
+  if (tsdocParam) {
+    const inlineDescription =
+      source.find(({ tokens }) => tokens.name)?.tokens.description ?? "";
+    const separator = /^[ \t]*-(?=[ \t\n]|$)[ \t]*/;
+    if (separator.test(inlineDescription)) {
+      description = description.replace(separator, "");
+    }
+    description = description.trimEnd();
+    tsdocBlock =
+      !inlineDescription.replace(separator, "").trim() &&
+      source.some(({ tokens }) => !tokens.name && tokens.description.trim());
+  }
 
   let tagTitleGapAdj = 0;
   let tagTypeGapAdj = 0;
@@ -128,6 +144,7 @@ const stringify = async (
   else if (description) {
     let descriptionString = "";
     if (useTagTitle) tagString += gap + " ".repeat(descGapAdj);
+    if (tsdocParam) tagString += `-${gap}`;
     if (
       TAGS_PEV_FORMATE_DESCRIPTION.includes(tag) ||
       TAGS_ORDER[tag as keyof typeof TAGS_ORDER] === undefined
@@ -145,6 +162,7 @@ const stringify = async (
           : "  "; // google style guide space
 
       if (
+        tsdocBlock ||
         (tag !== DESCRIPTION &&
           tagString.length + firstWord.length > printWidth) ||
         // tsdoc tags

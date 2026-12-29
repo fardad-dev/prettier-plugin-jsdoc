@@ -155,6 +155,37 @@ test("Default is note changes without rewriting the example", async () => {
   expect(await subject(result)).toBe(result);
 });
 
+test.each([
+  "Size. Default is `4` on Windows, and more elsewhere",
+  "Size. Default is `4`, or more",
+  "Size. Default is `4` (in pixels)",
+  "Default is `4` or `5`",
+])("Default is note is not part of a sentence (%j)", async (description) => {
+  const input = `/** @param {number} [size=8] ${description} */`;
+  const result = await subject(input, { printWidth: 120 });
+
+  expect(result).toBe(input.replace(" */", ". Default is `8` */\n"));
+  expect(await subject(result, { printWidth: 120 })).toBe(result);
+});
+
+test("Default is note before other text is updated", async () => {
+  const result = await subject(`/**
+ * @param {number} [size=8] Size. Default is \`4\`. In pixels
+ * @param {number} [gap=2] Gap. Default is \`4\`
+ *
+ *   - One
+ */
+`);
+
+  expect(result).toBe(`/**
+ * @param {number} [size=8] Size. In pixels. Default is \`8\`
+ * @param {number} [gap=2] Gap.
+ *
+ *   - One. Default is \`2\`
+ */
+`);
+});
+
 test("Default is note follows punctuation after inline code", async () => {
   const input = "/** @param {number} [size=4] Use `size` */";
   const result = await subject(input);

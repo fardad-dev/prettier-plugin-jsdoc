@@ -6,6 +6,7 @@ import {
 import {
   DESCRIPTION,
   EXAMPLE,
+  PARAM,
   PRIVATE_REMARKS,
   REMARKS,
   SPACE_TAG_DATA,
@@ -26,6 +27,7 @@ const stringify = async (
   maxTagTitleLength: number,
   maxTagTypeNameLength: number,
   maxTagNameLength: number,
+  tsdocTypeScript: boolean,
 ): Promise<string> => {
   let tagString = "\n";
 
@@ -46,6 +48,10 @@ const stringify = async (
     jsdocBracketSpacing,
   } = options;
   const gap = " ".repeat(jsdocSpaces);
+  const tsdocParam = tsdocTypeScript && tag === PARAM && name !== "";
+  if (tsdocParam) {
+    description = description.replace(/^\s*-(?:\s+|$)/, "").trimEnd();
+  }
 
   let tagTitleGapAdj = 0;
   let tagTypeGapAdj = 0;
@@ -128,6 +134,7 @@ const stringify = async (
   else if (description) {
     let descriptionString = "";
     if (useTagTitle) tagString += gap + " ".repeat(descGapAdj);
+    if (tsdocParam) tagString += `-${gap}`;
     if (
       TAGS_PEV_FORMATE_DESCRIPTION.includes(tag) ||
       TAGS_ORDER[tag as keyof typeof TAGS_ORDER] === undefined

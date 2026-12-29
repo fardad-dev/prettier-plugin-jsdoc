@@ -1702,3 +1702,22 @@ const a = 1;
     }),
   ).toEqual("/** Only text */\nconst a = 1;\n");
 });
+
+test("preserves fenced numeric text when normalizing dashed lists", async () => {
+  const result = await subject(`
+/**
+ * Steps:
+ *
+ * 1- Read the record
+ *
+ * \`\`\`text
+ * 1- sample input
+ * 2- expected output
+ * \`\`\`
+ */
+function example() {}
+`);
+  expect(result).toContain("1. Read the record");
+  expect(result).toContain("1- sample input");
+  expect(result).toContain("2- expected output");
+});

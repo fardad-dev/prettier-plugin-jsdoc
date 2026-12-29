@@ -1224,3 +1224,27 @@ test.each([
     expect(formatted).toContain("@returns {boolean} True if authorized");
   },
 );
+
+test.each([false, true])(
+  "TSDoc parameter and return formatting preserves Markdown lists with an existing separator: %s",
+  async (hasSeparator) => {
+    const input = [
+      "/**",
+      " * @param {string} role" + (hasSeparator ? " -" : ""),
+      " * - First member",
+      " * - Second member",
+      " */",
+      "function allowed(role: string) {}",
+    ].join("\n");
+    const options = {
+      parser: "typescript",
+      tsdoc: true,
+      jsdocVerticalAlignment: false,
+    };
+    const formatted = await subject(input, options);
+    expect(formatted).toMatch(
+      /\* @param role -\n[ \t]*\* +[-] First member\n[ \t]*\* +[-] Second member/,
+    );
+    expect(await subject(formatted, options)).toBe(formatted);
+  },
+);

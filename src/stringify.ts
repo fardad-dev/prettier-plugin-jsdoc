@@ -20,7 +20,7 @@ import { AllOptions } from "./types.js";
 import { formatCode, isDefaultTag } from "./utils.js";
 
 const stringify = async (
-  { name, description, type, tag }: Spec,
+  { name, description, type, tag, source }: Spec,
   tagIndex: number,
   finalTagsArray: Spec[],
   options: AllOptions,
@@ -49,8 +49,18 @@ const stringify = async (
   } = options;
   const gap = " ".repeat(jsdocSpaces);
   const tsdocParam = tsdocTypeScript && tag === PARAM && name !== "";
+  let tsdocBlock = false;
   if (tsdocParam) {
-    description = description.replace(/^\s*-(?:\s+|$)/, "").trimEnd();
+    const inlineDescription =
+      source.find(({ tokens }) => tokens.name)?.tokens.description ?? "";
+    const separator = /^[ \t]*-(?=[ \t\n]|$)[ \t]*/;
+    if (separator.test(inlineDescription)) {
+      description = description.replace(separator, "");
+    }
+    description = description.trimEnd();
+    tsdocBlock =
+      !inlineDescription.replace(separator, "").trim() &&
+      source.some(({ tokens }) => !tokens.name && tokens.description.trim());
   }
 
   let tagTitleGapAdj = 0;
@@ -152,6 +162,7 @@ const stringify = async (
           : "  "; // google style guide space
 
       if (
+        tsdocBlock ||
         (tag !== DESCRIPTION &&
           tagString.length + firstWord.length > printWidth) ||
         // tsdoc tags
